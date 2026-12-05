@@ -16,6 +16,8 @@ final 5-function version.
 Journeys were selected from the README, `docs/cli.md`, and the `--help` surface.
 Existing issues were searched before filing; known hazards covered by open/closed
 issues #340, #351, #352, #353, #366, #374, and #388 were not re-tested or re-filed.
+A prior-rejection search was completed after independent review flagged a 2026-09-12
+observation; see [Prior-rejection search](#prior-rejection-search) below.
 
 ## Findings
 
@@ -128,6 +130,29 @@ identically ([evidence](evidence/j3-count0-space.txt)). Direct `go test -count=0
 `--timeout-coefficient=3` the same input is rejected with exit 3
 ([evidence](evidence/j3-count0-adaptive.txt)), because count validation only runs in
 adaptive mode. The doc promise of rejection therefore holds only in that mode.
+
+## Prior-rejection search
+
+The independent review found that the 2026-09-12 pass had already observed the
+`-count=0` behaviour and deliberately recorded it as unfiled. The full search was
+then completed and is preserved in
+[evidence](evidence/prior-rejection-search.txt). Commands and results:
+
+- GitHub open and closed issues for `count` / `test-flag` / `no tests`: no prior
+  issue covers `-count=0` (closed hits are word matches in unrelated titles such as
+  "counted"). Issue #394 was therefore the first tracker entry for this behaviour.
+- All prior exploratory reports in this checkout (`docs/exploratory-testing/`): one
+  prior decision found. `docs/exploratory-testing/2026-09-12-cli/README.md`, under
+  "Usability observations (not filed)", states: "`--test-flags=-count=0` is rejected
+  only with `--timeout-coefficient`; without it, Go runs no tests and every mutant
+  escapes (MSI 0%, exit 0). Documented as an adaptive-timeout rule, not a general one."
+  That report exists only in this local checkout (zero files under it are tracked on
+  `origin/main`), and it linked no GitHub issue for the behaviour.
+- Outcome: #394 stays open as the first GitHub issue, now explicitly linked to the
+  2026-09-12 observation with a comment, and the expectation is amended to a
+  silent-failure/footgun fix (warn or reject in all modes) rather than a strict
+  docs-promise violation, since `docs/cli.md` scopes rejection to adaptive mode.
+  The prior pass's judgment is preserved rather than silently duplicated.
 
 ## Rejected candidates
 
