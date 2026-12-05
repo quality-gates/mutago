@@ -1,0 +1,3 @@
+warning: "./does-not-exist/..." matched no packages
+Could not find any suitable Go source files
+exit:3

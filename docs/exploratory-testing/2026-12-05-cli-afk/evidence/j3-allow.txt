@@ -1,0 +1,9 @@
+calc.go:
+	arithmetic/base: 5
+
+Per-mutator totals across all files:
+  arithmetic/base                          5
+
+Total: 5 mutation(s) would be generated. No files written, no tests run.
+Note: this count uses the same scope as a real run (changed lines, blacklist, duplicate edits, and --run-mutant-id). It does not apply coverage.
+exit:0

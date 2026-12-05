@@ -1,0 +1,62 @@
+[
+    {
+        "type": "issue",
+        "description": "Escaped mutant (expression/comparison) at calc.go:8 \u2014 no test kills this mutation",
+        "severity": "minor",
+        "fingerprint": "d27c6a5f81691ab18e0c9e81709f13d6",
+        "location": {
+            "path": "calc.go",
+            "lines": {
+                "begin": 8
+            }
+        }
+    },
+    {
+        "type": "issue",
+        "description": "Escaped mutant (expression/comparison) at calc.go:11 \u2014 no test kills this mutation",
+        "severity": "minor",
+        "fingerprint": "42d615ef43c5bae219527f27bb5807f3",
+        "location": {
+            "path": "calc.go",
+            "lines": {
+                "begin": 11
+            }
+        }
+    },
+    {
+        "type": "issue",
+        "description": "Escaped mutant (numbers/decrementer) at calc.go:11 \u2014 no test kills this mutation",
+        "severity": "minor",
+        "fingerprint": "d82293c3d4b8f4a81e8f8f691b86a97a",
+        "location": {
+            "path": "calc.go",
+            "lines": {
+                "begin": 11
+            }
+        }
+    },
+    {
+        "type": "issue",
+        "description": "Escaped mutant (numbers/incrementer) at calc.go:8 \u2014 no test kills this mutation",
+        "severity": "minor",
+        "fingerprint": "9df0e566c86a77ba360d7c95ad213224",
+        "location": {
+            "path": "calc.go",
+            "lines": {
+                "begin": 8
+            }
+        }
+    },
+    {
+        "type": "issue",
+        "description": "Escaped mutant (numbers/incrementer) at calc.go:11 \u2014 no test kills this mutation",
+        "severity": "minor",
+        "fingerprint": "c34f2da42756fd707eb1890d8c8bdc0a",
+        "location": {
+            "path": "calc.go",
+            "lines": {
+                "begin": 11
+            }
+        }
+    }
+]

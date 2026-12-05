@@ -1,0 +1,123 @@
+ESCAPED calc.go:8 (expression/comparison)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -5,7 +5,7 @@
+ }
+ 
+ func Classify(n int) string {
+-	if n < 0 {
++	if n <= 0 {
+ 		return "neg"
+ 	}
+ 	if n > 10 {
+
+ESCAPED calc.go:11 (expression/comparison)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -8,7 +8,7 @@
+ 	if n < 0 {
+ 		return "neg"
+ 	}
+-	if n > 10 {
++	if n >= 10 {
+ 		return "big"
+ 	}
+ 	return "ok"
+
+ESCAPED calc.go:25 (expression/comparison)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,7 +22,7 @@
+ }
+ 
+ func Speed(n int) string {
+-	if n > 50 {
++	if n >= 50 {
+ 		return "fast"
+ 	}
+ 	return "slow"
+
+ESCAPED calc.go:11 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -8,7 +8,7 @@
+ 	if n < 0 {
+ 		return "neg"
+ 	}
+-	if n > 10 {
++	if n > 9 {
+ 		return "big"
+ 	}
+ 	return "ok"
+
+ESCAPED calc.go:25 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,7 +22,7 @@
+ }
+ 
+ func Speed(n int) string {
+-	if n > 50 {
++	if n > 49 {
+ 		return "fast"
+ 	}
+ 	return "slow"
+
+ESCAPED calc.go:8 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -5,7 +5,7 @@
+ }
+ 
+ func Classify(n int) string {
+-	if n < 0 {
++	if n < 1 {
+ 		return "neg"
+ 	}
+ 	if n > 10 {
+
+ESCAPED calc.go:11 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -8,7 +8,7 @@
+ 	if n < 0 {
+ 		return "neg"
+ 	}
+-	if n > 10 {
++	if n > 11 {
+ 		return "big"
+ 	}
+ 	return "ok"
+
+ESCAPED calc.go:25 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,7 +22,7 @@
+ }
+ 
+ func Speed(n int) string {
+-	if n > 50 {
++	if n > 51 {
+ 		return "fast"
+ 	}
+ 	return "slow"
+
+The mutation score is 74.19% (23 killed, 8 escaped, 0 errored, 0 not covered, 0 skipped, 31 total)
+
+Per-mutator breakdown:
+  arithmetic/base                      killed   3 / 3    (100%)
+  branch/if                            killed   4 / 4    (100%)
+  conditional/negated                  killed   3 / 3    (100%)
+  expression/comparison                killed   0 / 3    (0%)
+  numbers/decrementer                  killed   3 / 5    (60%)
+  numbers/incrementer                  killed   2 / 5    (40%)
+  statement/return                     killed   8 / 8    (100%)
+exit:0

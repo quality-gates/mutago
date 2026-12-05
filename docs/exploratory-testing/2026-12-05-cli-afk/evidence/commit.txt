@@ -1,0 +1,3 @@
+4764f79989ff98248ebec15b28d4007dbfb5e2a7
+go version go1.26.6 darwin/arm64
+Darwin Jonathans-iMac.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:18:29 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_T8122 arm64
