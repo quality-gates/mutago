@@ -1,0 +1,14 @@
+ calc.go | 4 ++++
+ 1 file changed, 4 insertions(+)
+diff --git a/calc.go b/calc.go
+index 401814e..dff2428 100644
+--- a/calc.go
++++ b/calc.go
+@@ -20,3 +20,7 @@ func Pay(price int, member bool) int {
+ 	}
+ 	return price
+ }
++
++func Double(n int) int {
++	return n * 2
++}
