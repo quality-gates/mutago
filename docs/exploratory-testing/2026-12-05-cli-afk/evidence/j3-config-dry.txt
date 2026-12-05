@@ -1,0 +1,15 @@
+calc.go:
+	branch/if: 3
+	conditional/negated: 2
+	expression/comparison: 2
+	statement/return: 8
+
+Per-mutator totals across all files:
+  branch/if                                3
+  conditional/negated                      2
+  expression/comparison                    2
+  statement/return                         8
+
+Total: 15 mutation(s) would be generated. No files written, no tests run.
+Note: this count uses the same scope as a real run (changed lines, blacklist, duplicate edits, and --run-mutant-id). It does not apply coverage.
+exit:0

@@ -1,0 +1,8 @@
+Baseline test failed for "example.test/mutago-et" — mutation testing requires a green baseline; fix the build/tests before running mutago:
+--- FAIL: TestBroken (0.00s)
+    calc_test.go:33: intentionally broken
+FAIL
+FAIL	example.test/mutago-et	0.291s
+FAIL
+
+exit:3

@@ -1,0 +1,242 @@
+ESCAPED calc.go:25 (arithmetic/base)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,7 +22,7 @@
+ }
+ 
+ func Double(n int) int {
+-	return n * 2
++	return n / 2
+ }
+ 
+ func Triple(n int) int {
+
+ESCAPED calc.go:29 (arithmetic/base)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -26,7 +26,7 @@
+ }
+ 
+ func Triple(n int) int {
+-	return n * 3
++	return n / 3
+ }
+ 
+ func Unused(x int) int {
+
+ESCAPED calc.go:33 (arithmetic/base)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -30,5 +30,5 @@
+ }
+ 
+ func Unused(x int) int {
+-	return x * 100
++	return x / 100
+ }
+
+ESCAPED calc.go:8 (expression/comparison)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -5,7 +5,7 @@
+ }
+ 
+ func Classify(n int) string {
+-	if n < 0 {
++	if n <= 0 {
+ 		return "neg"
+ 	}
+ 	if n > 10 {
+
+ESCAPED calc.go:11 (expression/comparison)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -8,7 +8,7 @@
+ 	if n < 0 {
+ 		return "neg"
+ 	}
+-	if n > 10 {
++	if n >= 10 {
+ 		return "big"
+ 	}
+ 	return "ok"
+
+ESCAPED calc.go:11 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -8,7 +8,7 @@
+ 	if n < 0 {
+ 		return "neg"
+ 	}
+-	if n > 10 {
++	if n > 9 {
+ 		return "big"
+ 	}
+ 	return "ok"
+
+ESCAPED calc.go:25 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,7 +22,7 @@
+ }
+ 
+ func Double(n int) int {
+-	return n * 2
++	return n * 1
+ }
+ 
+ func Triple(n int) int {
+
+ESCAPED calc.go:29 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -26,7 +26,7 @@
+ }
+ 
+ func Triple(n int) int {
+-	return n * 3
++	return n * 2
+ }
+ 
+ func Unused(x int) int {
+
+ESCAPED calc.go:33 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -30,5 +30,5 @@
+ }
+ 
+ func Unused(x int) int {
+-	return x * 100
++	return x * 99
+ }
+
+ESCAPED calc.go:8 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -5,7 +5,7 @@
+ }
+ 
+ func Classify(n int) string {
+-	if n < 0 {
++	if n < 1 {
+ 		return "neg"
+ 	}
+ 	if n > 10 {
+
+ESCAPED calc.go:11 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -8,7 +8,7 @@
+ 	if n < 0 {
+ 		return "neg"
+ 	}
+-	if n > 10 {
++	if n > 11 {
+ 		return "big"
+ 	}
+ 	return "ok"
+
+ESCAPED calc.go:25 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,7 +22,7 @@
+ }
+ 
+ func Double(n int) int {
+-	return n * 2
++	return n * 3
+ }
+ 
+ func Triple(n int) int {
+
+ESCAPED calc.go:29 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -26,7 +26,7 @@
+ }
+ 
+ func Triple(n int) int {
+-	return n * 3
++	return n * 4
+ }
+ 
+ func Unused(x int) int {
+
+ESCAPED calc.go:33 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -30,5 +30,5 @@
+ }
+ 
+ func Unused(x int) int {
+-	return x * 100
++	return x * 101
+ }
+
+ESCAPED calc.go:25 (statement/return)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,7 +22,7 @@
+ }
+ 
+ func Double(n int) int {
+-	return n * 2
++	return 0
+ }
+ 
+ func Triple(n int) int {
+
+ESCAPED calc.go:29 (statement/return)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -26,7 +26,7 @@
+ }
+ 
+ func Triple(n int) int {
+-	return n * 3
++	return 0
+ }
+ 
+ func Unused(x int) int {
+
+ESCAPED calc.go:33 (statement/return)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -30,5 +30,5 @@
+ }
+ 
+ func Unused(x int) int {
+-	return x * 100
++	return 0
+ }
+
+The mutation score is 52.78% (19 killed, 17 escaped, 0 errored, 0 not covered, 0 skipped, 36 total)
+
+Per-mutator breakdown:
+  arithmetic/base                      killed   3 / 6    (50%)
+  branch/if                            killed   3 / 3    (100%)
+  conditional/negated                  killed   2 / 2    (100%)
+  expression/comparison                killed   0 / 2    (0%)
+  numbers/decrementer                  killed   3 / 7    (43%)
+  numbers/incrementer                  killed   2 / 7    (29%)
+  statement/return                     killed   6 / 9    (67%)
+17 mutant(s) escaped. Add tests that fail on them.
+exit:4

@@ -1,0 +1,83 @@
+Building per-test coverage map for "example.test/mutago-et" (3 tests)...
+ESCAPED calc.go:8 (expression/comparison)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -5,7 +5,7 @@
+ }
+ 
+ func Classify(n int) string {
+-	if n < 0 {
++	if n <= 0 {
+ 		return "neg"
+ 	}
+ 	if n > 10 {
+
+ESCAPED calc.go:11 (expression/comparison)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -8,7 +8,7 @@
+ 	if n < 0 {
+ 		return "neg"
+ 	}
+-	if n > 10 {
++	if n >= 10 {
+ 		return "big"
+ 	}
+ 	return "ok"
+
+ESCAPED calc.go:11 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -8,7 +8,7 @@
+ 	if n < 0 {
+ 		return "neg"
+ 	}
+-	if n > 10 {
++	if n > 9 {
+ 		return "big"
+ 	}
+ 	return "ok"
+
+ESCAPED calc.go:8 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -5,7 +5,7 @@
+ }
+ 
+ func Classify(n int) string {
+-	if n < 0 {
++	if n < 1 {
+ 		return "neg"
+ 	}
+ 	if n > 10 {
+
+ESCAPED calc.go:11 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -8,7 +8,7 @@
+ 	if n < 0 {
+ 		return "neg"
+ 	}
+-	if n > 10 {
++	if n > 11 {
+ 		return "big"
+ 	}
+ 	return "ok"
+
+The mutation score is 52.78% (19 killed, 5 escaped, 0 errored, 12 not covered, 0 skipped, 36 total)
+The covered-code mutation score is 79.17%
+
+Per-mutator breakdown:
+  arithmetic/base                      killed   3 / 3    (100%)
+  branch/if                            killed   3 / 3    (100%)
+  conditional/negated                  killed   2 / 2    (100%)
+  expression/comparison                killed   0 / 2    (0%)
+  numbers/decrementer                  killed   3 / 4    (75%)
+  numbers/incrementer                  killed   2 / 4    (50%)
+  statement/return                     killed   6 / 6    (100%)
+exit:0

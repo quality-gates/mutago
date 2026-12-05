@@ -1,0 +1,56 @@
+ESCAPED calc.go:25 (arithmetic/base)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,5 +22,5 @@
+ }
+ 
+ func Double(n int) int {
+-	return n * 2
++	return n / 2
+ }
+
+ESCAPED calc.go:25 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,5 +22,5 @@
+ }
+ 
+ func Double(n int) int {
+-	return n * 2
++	return n * 1
+ }
+
+ESCAPED calc.go:25 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,5 +22,5 @@
+ }
+ 
+ func Double(n int) int {
+-	return n * 2
++	return n * 3
+ }
+
+ESCAPED calc.go:25 (statement/return)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+--- Original
++++ New
+@@ -22,5 +22,5 @@
+ }
+ 
+ func Double(n int) int {
+-	return n * 2
++	return 0
+ }
+
+The mutation score is 0.00% (0 killed, 4 escaped, 0 errored, 0 not covered, 0 skipped, 4 total)
+
+Per-mutator breakdown:
+  arithmetic/base                      killed   0 / 1    (0%)
+  numbers/decrementer                  killed   0 / 1    (0%)
+  numbers/incrementer                  killed   0 / 1    (0%)
+  statement/return                     killed   0 / 1    (0%)
+exit:0
