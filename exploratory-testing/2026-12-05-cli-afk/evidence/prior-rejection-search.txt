@@ -1,0 +1,32 @@
+=== prior-rejection search, 2026-12-05T01:40:42Z ===
+--- gh open (count/test-flag/no tests) ---
+394 test-flags -count=0 silently disables all tests: every mutant escapes, exit 0
+(end open scan)
+--- gh closed ---
+388 Test binary killed by a signal is counted as KILLED (darwin stable-exec wrapper triggers it)
+361 Errored mutants count as kills and can pass --min-msi with a 100% score
+341 Resolve one mutant runner per run; --exec silently drops --test-flags, --per-test and --timeout-coefficient
+337 Give completed-mutant accounting one owner instead of paired slice and counter writes
+275 Per-test coverage builds its own go test commands outside goTestInvocation; --test-flags=-tags drops tests and reports false escapes
+200 arithmetic/assignment mutates <<= and >>= to = on untyped constant shift counts that overflow the LHS type
+164 --dry-run ignores --git-diff-lines and overcounts mutations
+98 coverage: testBinaryFlags does not prefix test flags with -test., silently breaking --per-test when --test-flags is used
+(end closed scan)
+--- prior ET reports grep ---
+docs/exploratory-testing/2026-12-05-cli-afk/README.md:119:**Issue #394.** `--test-flags=-count=0` silently disables all tests.
+docs/exploratory-testing/2026-12-05-cli-afk/README.md:123:`--test-flags=-count=0` reported 0 killed, 36 escaped, MSI 0%, exit 0, with no warning
+docs/exploratory-testing/2026-12-05-cli-afk/README.md:126:identically ([evidence](evidence/j3-count0-space.txt)). Direct `go test -count=0` prints
+docs/exploratory-testing/2026-09-12-cli/README.md:78:- `--test-flags=-count=0` is rejected only with `--timeout-coefficient`; without it, Go runs no tests and every mutant escapes (MSI 0%, exit 0). Documented as an adaptive-timeout rule, not a general one.
+(end grep)
+--- 2026-09-12 context ---
+## Usability observations (not filed)
+
+- `--html-output` exists as a CLI flag and works; `docs/cli.md` does not list it (config `html_output` is documented).
+- HTML report shows killed/escaped/MSI only — not not-covered, skipped, or covered MSI.
+- `--git-diff-lines` with no origin still falls back to `master` on a `main`-only repo (documented; same as 2026-09-10).
+- Default `--baseline` path is `mutago-baseline.json`; after `--update-baseline`, later runs in that directory apply it even without passing `--baseline`.
+- Blacklisted mutants still vanish from the summary (0 skipped) rather than counting as skipped.
+- `--test-flags=-count=0` is rejected only with `--timeout-coefficient`; without it, Go runs no tests and every mutant escapes (MSI 0%, exit 0). Documented as an adaptive-timeout rule, not a general one.
+
+--- tracked on origin/main? ---
+09-12 files on origin: 0

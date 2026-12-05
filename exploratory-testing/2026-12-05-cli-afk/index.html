@@ -602,6 +602,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#prior-rejection-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prior-rejection search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#rejected-candidates" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -657,7 +668,9 @@ single package with <code>Add</code>, <code>Classify</code>, and <code>Pay</code
 final 5-function version.</p>
 <p>Journeys were selected from the README, <code>docs/cli.md</code>, and the <code>--help</code> surface.
 Existing issues were searched before filing; known hazards covered by open/closed
-issues #340, #351, #352, #353, #366, #374, and #388 were not re-tested or re-filed.</p>
+issues #340, #351, #352, #353, #366, #374, and #388 were not re-tested or re-filed.
+A prior-rejection search was completed after independent review flagged a 2026-09-12
+observation; see <a href="#prior-rejection-search">Prior-rejection search</a> below.</p>
 <h2 id="findings">Findings<a class="headerlink" href="#findings" title="Permanent link">&para;</a></h2>
 <p>One confirmed bug, filed as <a href="https://github.com/quality-gates/mutago/issues/394">issue #394</a>.</p>
 <p>No other confirmed bugs. Two candidates below were checked and rejected with evidence.</p>
@@ -756,6 +769,28 @@ identically (<a href="evidence/j3-count0-space.txt">evidence</a>). Direct <code>
 <code>--timeout-coefficient=3</code> the same input is rejected with exit 3
 (<a href="evidence/j3-count0-adaptive.txt">evidence</a>), because count validation only runs in
 adaptive mode. The doc promise of rejection therefore holds only in that mode.</p>
+<h2 id="prior-rejection-search">Prior-rejection search<a class="headerlink" href="#prior-rejection-search" title="Permanent link">&para;</a></h2>
+<p>The independent review found that the 2026-09-12 pass had already observed the
+<code>-count=0</code> behaviour and deliberately recorded it as unfiled. The full search was
+then completed and is preserved in
+<a href="evidence/prior-rejection-search.txt">evidence</a>. Commands and results:</p>
+<ul>
+<li>GitHub open and closed issues for <code>count</code> / <code>test-flag</code> / <code>no tests</code>: no prior
+  issue covers <code>-count=0</code> (closed hits are word matches in unrelated titles such as
+  "counted"). Issue #394 was therefore the first tracker entry for this behaviour.</li>
+<li>All prior exploratory reports in this checkout (<code>docs/exploratory-testing/</code>): one
+  prior decision found. <code>docs/exploratory-testing/2026-09-12-cli/README.md</code>, under
+  "Usability observations (not filed)", states: "<code>--test-flags=-count=0</code> is rejected
+  only with <code>--timeout-coefficient</code>; without it, Go runs no tests and every mutant
+  escapes (MSI 0%, exit 0). Documented as an adaptive-timeout rule, not a general one."
+  That report exists only in this local checkout (zero files under it are tracked on
+  <code>origin/main</code>), and it linked no GitHub issue for the behaviour.</li>
+<li>Outcome: #394 stays open as the first GitHub issue, now explicitly linked to the
+  2026-09-12 observation with a comment, and the expectation is amended to a
+  silent-failure/footgun fix (warn or reject in all modes) rather than a strict
+  docs-promise violation, since <code>docs/cli.md</code> scopes rejection to adaptive mode.
+  The prior pass's judgment is preserved rather than silently duplicated.</li>
+</ul>
 <h2 id="rejected-candidates">Rejected candidates<a class="headerlink" href="#rejected-candidates" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Per-mutator breakdown sums to less than the total under <code>--coverage</code>.</strong> The summary
