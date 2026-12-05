@@ -56,7 +56,7 @@ MSI is killed mutants divided by all mutants. Skipped and errored mutants count 
 | :--- | :---------- |
 | `--coverage` | Run `go test -coverprofile` first; stop with exit 3 if it fails, otherwise skip test execution for uncovered lines and exclude them from covered-MSI |
 | `--per-test` | Build a per-test coverage map and run only the tests that cover each mutation. Best for packages with slow tests. Pairs well with `--coverage`. With `--test-recursive`, the map also covers subpackage tests. If any test's coverage profile is missing or unreadable, mutago runs the full suite instead. With `--exec`, warns and is ignored. |
-| `--test-flags` | Extra flags passed to every `go test` call (e.g. `--test-flags=-short`). Use the `=` form for values starting with a dash. Adaptive timeout preserves a positive `-count=N`, adds `-count=1` when absent, and rejects `-count=0`. With `--exec --coverage`, flags still apply to coverage preparation, never to custom command arguments. Without coverage, unused flags produce a warning. |
+| `--test-flags` | Extra flags passed to every `go test` call (e.g. `--test-flags=-short`). Use the `=` form for values starting with a dash. A zero `-count`/`-test.count` is rejected with exit 3 in every run that passes flags to `go test`, before any test execution. Adaptive timeout preserves a positive `-count=N` and adds `-count=1` when absent. With `--exec --coverage`, flags still apply to coverage preparation, never to custom command arguments. Without coverage, unused flags produce a warning. |
 
 Custom-runner option warnings go to stderr once per run, even without `--verbose`, and do not alter structured reports. `--dry-run` and `--no-exec` do not prepare coverage, run scripts, or emit these execution-option warnings.
 
