@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ## [Unreleased]
 
+## [v2.10.46] (2026-12-05)
+
 ### Fixed
 - Reject a zero `-count`/`-test.count` in `--test-flags` with exit 3 in every run that passes flags to `go test`, before any test execution. Before, only adaptive-timeout runs rejected it; other runs let `go test -count=0` run no tests and exit 0, so every mutant escaped and the run reported 0% with exit 0 (#394).
 - Count a test binary killed by a signal (`signal: killed` with `go test` exit 1) as an error, not a kill, so a crashed test run cannot inflate the mutation score. The signal text stays in `--debug` output (#388).
@@ -813,7 +815,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ---
 
-[Unreleased]: https://github.com/quality-gates/mutago/compare/v2.10.45...HEAD
+[Unreleased]: https://github.com/quality-gates/mutago/compare/v2.10.46...HEAD
+[v2.10.46]: https://github.com/quality-gates/mutago/compare/v2.10.45...v2.10.46
 [v2.10.45]: https://github.com/quality-gates/mutago/compare/v2.10.44...v2.10.45
 [v2.10.44]: https://github.com/quality-gates/mutago/compare/v2.10.43...v2.10.44
 [v2.10.43]: https://github.com/quality-gates/mutago/compare/v2.10.42...v2.10.43
