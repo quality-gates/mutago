@@ -1027,7 +1027,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>--test-flags</code></td>
-<td style="text-align: left;">Extra flags passed to every <code>go test</code> call (e.g. <code>--test-flags=-short</code>). Use the <code>=</code> form for values starting with a dash. Adaptive timeout preserves a positive <code>-count=N</code>, adds <code>-count=1</code> when absent, and rejects <code>-count=0</code>. With <code>--exec --coverage</code>, flags still apply to coverage preparation, never to custom command arguments. Without coverage, unused flags produce a warning.</td>
+<td style="text-align: left;">Extra flags passed to every <code>go test</code> call (e.g. <code>--test-flags=-short</code>). Use the <code>=</code> form for values starting with a dash. A zero <code>-count</code>/<code>-test.count</code> is rejected with exit 3 in every run that passes flags to <code>go test</code>, before any test execution. Adaptive timeout preserves a positive <code>-count=N</code> and adds <code>-count=1</code> when absent. With <code>--exec --coverage</code>, flags still apply to coverage preparation, never to custom command arguments. Without coverage, unused flags produce a warning.</td>
 </tr>
 </tbody>
 </table>
