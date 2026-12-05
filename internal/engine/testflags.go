@@ -33,10 +33,10 @@ func hasTestFlag(testFlags []string, name string) bool {
 	return false
 }
 
-// testCountValue returns the value of a -count flag at testFlags[index].
+// testCountValue returns the value of a -count or -test.count flag at testFlags[index].
 func testCountValue(testFlags []string, index int) (string, bool) {
 	flag, ok := splitTestFlag(testFlags[index])
-	if !ok || flag.name != "count" {
+	if !ok || (flag.name != "count" && flag.name != "test.count") {
 		return "", false
 	}
 	if flag.hasValue {

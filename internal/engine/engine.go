@@ -972,7 +972,7 @@ func buildCoverageProfile(ctx context.Context, opts *models.Options, pkgPath str
 	return prof, elapsed, nil
 }
 
-func validateAdaptiveTestCount(testFlags []string) error {
+func validatePositiveTestCount(testFlags []string) error {
 	for i := range testFlags {
 		value, found := testCountValue(testFlags, i)
 		if !found {
@@ -982,7 +982,11 @@ func validateAdaptiveTestCount(testFlags []string) error {
 		if err != nil || count > 0 {
 			continue
 		}
-		return fmt.Errorf("adaptive timeout requires a positive test count, got %d", count)
+		flag := testFlags[i]
+		if !strings.Contains(flag, "=") {
+			flag += " " + value
+		}
+		return fmt.Errorf("test count must be positive, got %d (%s)", count, flag)
 	}
 	return nil
 }

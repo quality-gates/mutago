@@ -82,8 +82,8 @@ func (r runnerPolicy) customWarnings(opts *models.Options) []string {
 }
 
 func (r runnerPolicy) validateTestCount() error {
-	if !r.adaptive {
+	if !r.goTest {
 		return nil
 	}
-	return validateAdaptiveTestCount(r.testFlags)
+	return validatePositiveTestCount(r.testFlags)
 }

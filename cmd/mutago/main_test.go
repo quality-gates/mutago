@@ -1403,8 +1403,20 @@ func TestMainAdaptiveTimeoutRejectsZeroTestCount(t *testing.T) {
 		"../../example",
 		[]string{"--coverage", "--timeout-coefficient", "1", "--test-flags=-count=0"},
 		returnError,
-		"adaptive timeout requires a positive test count",
+		"test count must be positive",
 	)
+}
+
+func TestMainRejectsZeroTestCount(t *testing.T) {
+	out := testMain(
+		t,
+		"../../example",
+		[]string{"--test-flags=-count=0"},
+		returnError,
+		"test count must be positive",
+	)
+	assert.NotContains(t, out, "adaptive")
+	assert.NotContains(t, out, "mutation score")
 }
 
 func TestMainFlagSwallowsTarget(t *testing.T) {

@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 ## [Unreleased]
 
 ### Fixed
+- Reject a zero `-count`/`-test.count` in `--test-flags` with exit 3 in every run that passes flags to `go test`, before any test execution. Before, only adaptive-timeout runs rejected it; other runs let `go test -count=0` run no tests and exit 0, so every mutant escaped and the run reported 0% with exit 0 (#394).
 - Count a test binary killed by a signal (`signal: killed` with `go test` exit 1) as an error, not a kill, so a crashed test run cannot inflate the mutation score. The signal text stays in `--debug` output (#388).
 - Run each `--per-test` profiling binary in its own package directory with a matching `PWD` (resolved via `go list -f {{.Dir}}`), so tests that read `testdata/` or other package-relative paths record coverage when `mutago` is invoked from outside the package or with `--test-recursive` (#374).
 - Find changed lines for `--git-diff-lines` whatever the user's git config sets for `git diff` output (color, path prefixes, external diff, relative paths, textconv, quoted non-ASCII paths). Before, any of those settings made the run find no changed lines and exit 0 with an empty score instead of testing the change (#353).
