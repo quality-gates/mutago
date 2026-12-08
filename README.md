@@ -181,6 +181,8 @@ mutago --help
 
 The targets of the mutation testing can be defined as arguments to the binary. Every target can be either a Go source file, a directory or a package. Directories and packages can also include the `...` wildcard pattern which will search recursively for Go source files. Test source files with the suffix `_test` are excluded, since this would interfere with the testing process most of the time.
 
+As with `go list`, a recursive directory pattern such as `./...` stops at any subdirectory that has its own `go.mod`, even if `go.work` lists that module. To mutate a workspace module as well, name it: `mutago ./... ./tools/...`. In a repository with a `go.work` file but no root `go.mod`, name each module, because `./...` matches nothing.
+
 The following example gathers all Go files from the given targets and generates mutations with all available mutators.
 
 ```bash

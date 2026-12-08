@@ -10,6 +10,8 @@ mutago [flags] <pkg|file|dir> ...
 
 Targets can be Go source files, directories, or import paths. The `...` wildcard searches recursively. Test files (`_test.go`) are excluded automatically.
 
+As with `go list`, a recursive directory pattern such as `./...` stops at any subdirectory that has its own `go.mod`, even if `go.work` lists that module. To mutate a workspace module as well, name it: `mutago ./... ./tools/...`. In a repository with a `go.work` file but no root `go.mod`, name each module, because `./...` matches nothing.
+
 ## Core flags
 
 | Flag | Default | Description |

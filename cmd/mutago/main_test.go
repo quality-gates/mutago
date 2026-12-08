@@ -299,6 +299,52 @@ func TestMainRecursive(t *testing.T) {
 	)
 }
 
+func writeNestedModuleFixture(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(root, "outer"), 0o755))
+	require.NoError(t, os.MkdirAll(filepath.Join(root, "nested", "inner"), 0o755))
+	writeFixtureFile(t, filepath.Join(root, "go.mod"), "module example.com/root\n\ngo 1.26.6\n")
+	writeFixtureFile(t, filepath.Join(root, "mutago.yml"), "enable_mutators:\n  - arithmetic/base\n")
+	writeFixtureFile(t, filepath.Join(root, "nested", "go.mod"), "module example.com/nested\n\ngo 1.26.6\n")
+	for dir, pkg := range map[string]string{"outer": "outer", "nested/inner": "inner"} {
+		writeFixtureFile(t, filepath.Join(root, dir, pkg+".go"), "package "+pkg+"\n\nfunc Add(a, b int) int { return a + b }\n")
+		writeFixtureFile(t, filepath.Join(root, dir, pkg+"_test.go"), "package "+pkg+"\n\nimport \"testing\"\n\nfunc TestAdd(t *testing.T) {\n\tif Add(3, 4) != 7 {\n\t\tt.Fatal(\"bad sum\")\n\t}\n}\n")
+	}
+	return root
+}
+
+func TestMainRecursiveSkipsNestedModule(t *testing.T) {
+	t.Setenv("GOWORK", "off")
+	root := writeNestedModuleFixture(t)
+
+	out := testMain(t, root, []string{"--dry-run", "--config", "mutago.yml", "./..."}, returnOk, "outer/outer.go")
+	assert.NotContains(t, out, "inner.go")
+}
+
+func TestMainNestedWorkspaceModuleNeedsItsOwnPattern(t *testing.T) {
+	t.Setenv("GOWORK", "")
+	root := writeNestedModuleFixture(t)
+	writeFixtureFile(t, filepath.Join(root, "go.work"), "go 1.26.6\n\nuse (\n\t.\n\t./nested\n)\n")
+	common := []string{"--workers", "1", "--exec-timeout", "30", "--config", "mutago.yml"}
+
+	out := testMain(t, root, append(common, "./..."), returnOk, "KILLED outer/outer.go")
+	assert.NotContains(t, out, "inner.go")
+
+	out = testMain(t, root, append(common, "./nested/..."), returnOk, "KILLED nested/inner/inner.go")
+	assert.NotContains(t, out, "outer.go")
+
+	out = testMain(t, root, append(common, "./...", "./nested/..."), returnOk, "KILLED nested/inner/inner.go")
+	assert.Contains(t, out, "KILLED outer/outer.go")
+}
+
+func TestMainRejectsPatternRootedInUnlistedNestedModule(t *testing.T) {
+	t.Setenv("GOWORK", "off")
+	root := writeNestedModuleFixture(t)
+
+	testMain(t, root, []string{"--dry-run", "--config", "mutago.yml", "./nested/..."}, returnError, "does not contain package")
+}
+
 func TestMainFromOtherDirectory(t *testing.T) {
 	testMain(
 		t,

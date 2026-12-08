@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ### Fixed
 - Count a mutant as killed when `go test` reports a failing test whose diagnostic includes `signal: killed`. A test binary killed without a reported test failure still counts as an error (#399).
+- Stop recursive directory patterns such as `./...` at nested Go modules, as `go list` does, so an unrelated nested module no longer aborts the run with a package load error (#403).
+
+### Changed
+- `./...` no longer mutates nested modules listed in `go.work`; name them as extra targets (`./... ./tools/...`). In a repository with `go.work` but no root `go.mod`, `./...` now exits 3 with no source files, so name each module (#403).
 
 ## [v2.10.46] (2026-12-05)
 
