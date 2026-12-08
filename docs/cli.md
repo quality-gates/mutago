@@ -10,6 +10,8 @@ mutago [flags] <pkg|file|dir> ...
 
 Targets can be Go source files, directories, or import paths. The `...` wildcard searches recursively. Test files (`_test.go`) are excluded automatically.
 
+As with `go list`, a recursive directory pattern such as `./...` stops at any subdirectory that has its own `go.mod`, even if `go.work` lists that module. To mutate a workspace module as well, name it: `mutago ./... ./tools/...`. In a repository with a `go.work` file but no root `go.mod`, name each module, because `./...` matches nothing.
+
 ## Core flags
 
 | Flag | Default | Description |
@@ -80,7 +82,7 @@ Mutant test runs also pass `-failfast`. One failing test is enough to kill a mut
 
 `--per-test` builds its map the same way. Listing packages and tests gets only your build flags (`-tags`, `-race`, `-gcflags`, `-ldflags`, `-mod`, and so on), so tests behind a build tag are mapped. The coverage test binary is compiled with all of your flags, and each test runs with your runner flags (`-short`, `-count`, `-v`, ...) in `-test.*` form. Flags may be written `-name`, `--name`, or `-name=value`.
 
-If a generated mutant does not compile, it is skipped rather than counted as killed by a test. A test binary killed by a signal (`signal: killed` from `go test`, exit 1) is an error, not a kill or an escape. `--debug` still prints that output so the crash can be diagnosed. A genuine test failure is still a kill, and `[build failed]` or `[setup failed]` is still a skip.
+A reported test failure counts as a kill, even when its diagnostic mentions `signal: killed`. If `go test` exits 1 and prints `signal: killed` without a reported test failure, the mutant counts as an error. Use `--debug` to see the test output. A package build or setup failure still counts as a skip.
 
 ## Filtering
 

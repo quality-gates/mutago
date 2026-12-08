@@ -181,6 +181,8 @@ mutago --help
 
 The targets of the mutation testing can be defined as arguments to the binary. Every target can be either a Go source file, a directory or a package. Directories and packages can also include the `...` wildcard pattern which will search recursively for Go source files. Test source files with the suffix `_test` are excluded, since this would interfere with the testing process most of the time.
 
+As with `go list`, a recursive directory pattern such as `./...` stops at any subdirectory that has its own `go.mod`, even if `go.work` lists that module. To mutate a workspace module as well, name it: `mutago ./... ./tools/...`. In a repository with a `go.work` file but no root `go.mod`, name each module, because `./...` matches nothing.
+
 The following example gathers all Go files from the given targets and generates mutations with all available mutators.
 
 ```bash
@@ -241,7 +243,7 @@ The output shows eight mutations. Six were killed (tests detected the mutation â
 
 The summary shows the **mutation score** (MSI): killed / total. For the example above, 6/8 = 75.00%. A score of 100% means every mutation was caught.
 
-Skipped and errored mutants count toward the total but not as kills. A test binary killed by a signal is an error, not a kill. Covered-code MSI uses the same calculation after excluding not-covered mutants.
+Skipped and errored mutants count toward the total but not as kills. A test binary killed by a signal without a reported test failure counts as an error. Covered-code MSI uses the same calculation after excluding not-covered mutants.
 
 ### <a name="black-list-false-positives"></a>Blacklist false positives
 
