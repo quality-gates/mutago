@@ -288,6 +288,20 @@ func skipFSDir(elem string) bool {
 	return strings.HasPrefix(elem, ".") || strings.HasPrefix(elem, "_") || elem == "testdata"
 }
 
+// skipWalkDir applies skipFSDir and, like cmd/go, stops at another module below
+// the pattern root. This holds even when go.work lists that module: only a
+// pattern rooted inside it selects its packages.
+func skipWalkDir(dir string, top bool) bool {
+	if skipFSDir(filepath.Base(dir)) {
+		return true
+	}
+	if top || os.Getenv("GO111MODULE") == "off" {
+		return false
+	}
+	info, err := os.Stat(filepath.Join(dir, "go.mod"))
+	return err == nil && !info.IsDir()
+}
+
 // allPackagesInFS is like allPackages but is passed a pattern
 // beginning ./ or ../, meaning it should scan the tree rooted
 // at the given directory.  There are ... in the pattern too.
@@ -322,7 +336,8 @@ func matchPackagesInFS(pattern string) []string {
 		if err != nil || !fi.IsDir() {
 			return nil
 		}
-		if path == dir {
+		top := path == dir
+		if top {
 			// filepath.Walk starts at dir and recurses. For the recursive case,
 			// the path is the result of filepath.Join, which calls filepath.Clean.
 			// The initial case is not Cleaned, though, so we do this explicitly.
@@ -334,9 +349,7 @@ func matchPackagesInFS(pattern string) []string {
 			path = filepath.Clean(path)
 		}
 
-		// Avoid .foo, _foo, and testdata directory trees, but do not avoid "." or "..".
-		_, elem := filepath.Split(path)
-		if skipFSDir(elem) {
+		if skipWalkDir(path, top) {
 			return filepath.SkipDir
 		}
 
