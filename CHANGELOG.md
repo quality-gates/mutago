@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ## [Unreleased]
 
+### Fixed
+- Custom `--exec` runs no longer wait indefinitely after `--exec-timeout` when descendants hold stdout or stderr open. On Unix, mutago also kills descendants in the runner's process group (#401).
+
 ## [v2.10.46] (2026-12-05)
 
 ### Fixed

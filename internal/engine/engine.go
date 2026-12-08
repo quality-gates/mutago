@@ -1813,8 +1813,6 @@ func runCustomExec(job execJob, mutant *models.Mutant) int {
 		defer cancel()
 	}
 	execCommand := exec.CommandContext(ctx, job.runner.command[0], job.runner.command[1:]...)
-	execCommand.Stderr = job.out.stderr
-	execCommand.Stdout = job.out.stdout
 	execCommand.Env = append(os.Environ(), []string{
 		"MUTATE_CHANGED=" + mutationFile,
 		fmt.Sprintf("MUTATE_DEBUG=%t", opts.General.Debug),
@@ -1828,12 +1826,13 @@ func runCustomExec(job execJob, mutant *models.Mutant) int {
 		execCommand.Env = append(execCommand.Env, "TEST_RECURSIVE=true")
 	}
 
-	if err := execCommand.Start(); err != nil {
+	wait, err := startRunner(ctx, execCommand, job.out.stdout, job.out.stderr)
+	if err != nil {
 		fmt.Fprintf(job.out.stderr, "mutago: custom exec failed to start: %v\n", err)
 		return 3
 	}
 
-	err := execCommand.Wait()
+	err = wait()
 	if ctx.Err() != nil {
 		fmt.Fprintf(job.out.stderr, "mutago: custom exec timed out or was cancelled: %v\n", ctx.Err())
 		return 3
