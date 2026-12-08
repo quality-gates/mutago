@@ -871,6 +871,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mutago [flags] &lt;pkg|file|dir&gt; ...
 </code></pre></div>
 <p>Targets can be Go source files, directories, or import paths. The <code>...</code> wildcard searches recursively. Test files (<code>_test.go</code>) are excluded automatically.</p>
+<p>As with <code>go list</code>, a recursive directory pattern such as <code>./...</code> stops at any subdirectory that has its own <code>go.mod</code>, even if <code>go.work</code> lists that module. To mutate a workspace module as well, name it: <code>mutago ./... ./tools/...</code>. In a repository with a <code>go.work</code> file but no root <code>go.mod</code>, name each module, because <code>./...</code> matches nothing.</p>
 <h2 id="core-flags">Core flags<a class="headerlink" href="#core-flags" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
