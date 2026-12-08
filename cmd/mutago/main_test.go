@@ -1523,10 +1523,14 @@ func Add(a, b int) int { return a + b }
 `)
 	writeFixtureFile(t, filepath.Join(root, "add_test.go"), `package signalfailure
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestAdd(t *testing.T) {
 	if Add(3, 4) != 7 {
+		fmt.Print("diagnostic: ")
 		t.Fatal("compile coverage test binary: signal: killed")
 	}
 }
@@ -1535,7 +1539,7 @@ func TestAdd(t *testing.T) {
 
 	args := []string{"--workers=1", "--exec-timeout=15", "--debug", "--config", "mutago.yml", "./"}
 	output := testMain(t, root, args, returnOk, "KILLED")
-	assert.Contains(t, output, "--- FAIL: TestAdd")
+	assert.Contains(t, output, "diagnostic: --- FAIL: TestAdd")
 	assert.Contains(t, output, "mutation score")
 }
 

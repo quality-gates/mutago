@@ -1784,10 +1784,7 @@ func classifyGoTestResult(execExitCode int, output []byte) int {
 		return 2
 	}
 	// A failing test can print the signal text in its own diagnostic.
-	if bytes.HasPrefix(output, []byte("--- FAIL: ")) || bytes.Contains(output, []byte("\n--- FAIL: ")) {
-		return 1
-	}
-	if bytes.Contains(output, []byte("signal: killed")) {
+	if bytes.Contains(output, []byte("signal: killed")) && !bytes.Contains(output, []byte("--- FAIL: ")) {
 		return 3
 	}
 	return execExitCode
