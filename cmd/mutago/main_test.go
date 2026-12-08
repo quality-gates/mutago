@@ -1514,6 +1514,35 @@ func TestIsTargetLike(t *testing.T) {
 	assert.False(t, isTargetLike("origin/main"))
 }
 
+func TestMainTestFailureMentioningSignalKilledIsAKill(t *testing.T) {
+	root := t.TempDir()
+	writeFixtureFile(t, filepath.Join(root, "go.mod"), "module example.com/signalfailure\n\ngo 1.26.5\n")
+	writeFixtureFile(t, filepath.Join(root, "add.go"), `package signalfailure
+
+func Add(a, b int) int { return a + b }
+`)
+	writeFixtureFile(t, filepath.Join(root, "add_test.go"), `package signalfailure
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestAdd(t *testing.T) {
+	if Add(3, 4) != 7 {
+		fmt.Print("diagnostic: ")
+		t.Fatal("compile coverage test binary: signal: killed")
+	}
+}
+`)
+	writeFixtureFile(t, filepath.Join(root, "mutago.yml"), "enable_mutators: [arithmetic/base]\n")
+
+	args := []string{"--workers=1", "--exec-timeout=15", "--debug", "--config", "mutago.yml", "./"}
+	output := testMain(t, root, args, returnOk, "KILLED")
+	assert.Contains(t, output, "diagnostic: --- FAIL: TestAdd")
+	assert.Contains(t, output, "mutation score")
+}
+
 func TestMainCoverageFailureStopsMutationRun(t *testing.T) {
 	root := t.TempDir()
 	writeFixtureFile(t, filepath.Join(root, "go.mod"), "module example.com/coveragefailure\n\ngo 1.26.5\n")
