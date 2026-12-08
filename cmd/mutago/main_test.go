@@ -1533,7 +1533,8 @@ func TestAdd(t *testing.T) {
 `)
 	writeFixtureFile(t, filepath.Join(root, "mutago.yml"), "enable_mutators: [arithmetic/base]\n")
 
-	output := testMain(t, root, []string{"--debug", "--config", "mutago.yml", "./"}, returnOk, "KILLED")
+	args := []string{"--workers=1", "--exec-timeout=15", "--debug", "--config", "mutago.yml", "./"}
+	output := testMain(t, root, args, returnOk, "KILLED")
 	assert.Contains(t, output, "--- FAIL: TestAdd")
 	assert.Contains(t, output, "mutation score")
 }
