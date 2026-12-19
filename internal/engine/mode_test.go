@@ -7,8 +7,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestEngineNoExecSkipsQualityGates(t *testing.T) {
@@ -62,8 +65,25 @@ func TestEngineNoExecLeavesBaselineUntouched(t *testing.T) {
 	}
 }
 
+func TestWriteOriginalFileRejectsMissingSourceAndInvalidDestination(t *testing.T) {
+	dir := t.TempDir()
+	source := filepath.Join(dir, "pkg.go")
+	dest := source + ".original"
+	data := []byte("package example\n")
+	require.ErrorIs(t, writeOriginalFile(source, dest, data), fs.ErrNotExist)
+	require.NoFileExists(t, dest)
+
+	require.NoError(t, os.WriteFile(source, data, 0700))
+	require.Error(t, writeOriginalFile(source, dir, data))
+}
+
 func TestEngineNoExecWritesOneMutatedFilePerAdmittedMutant(t *testing.T) {
 	opts := escapingPackageOptions(t)
+	source := filepath.Join(opts.Remaining.Targets[0], "pkg.go")
+	require.NoError(t, os.Chmod(source, 0660))
+	wantSource, err := os.ReadFile(source)
+	require.NoError(t, err)
+
 	opts.General.DryRun = true
 	e := &Engine{Stdout: &bytes.Buffer{}, Stderr: &bytes.Buffer{}}
 	dry, err := e.Run(context.Background(), opts, nil)
@@ -106,7 +126,14 @@ func TestEngineNoExecWritesOneMutatedFilePerAdmittedMutant(t *testing.T) {
 	if len(mutants) != want {
 		t.Fatalf("expected %d mutated files (dry-run count), got %d: %v", want, len(mutants), mutants)
 	}
-	original, _ := os.ReadFile(originals[0])
+	original, err := os.ReadFile(originals[0])
+	require.NoError(t, err)
+	require.Equal(t, wantSource, original)
+	if runtime.GOOS != "windows" {
+		info, err := os.Stat(originals[0])
+		require.NoError(t, err)
+		require.Equal(t, fs.FileMode(0660), info.Mode().Perm())
+	}
 	for _, path := range mutants {
 		got, err := os.ReadFile(path)
 		if err != nil {
