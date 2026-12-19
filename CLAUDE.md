@@ -4,6 +4,11 @@ Mutation testing for Go. Applies code mutations and checks whether tests catch t
 
 ## Build & test
 
+For a standalone checkout, follow the [Docker setup](README.md#development-checks).
+Run the default suite in the image or mount a full clone for Git checks.
+The image sets `GOMAXPROCS=1` and includes the tools for the hooks and
+the verification scripts under `.agents/skills/`.
+
 ```bash
 go build ./cmd/mutago
 go test ./...
@@ -112,6 +117,13 @@ Integration tests live in `cmd/mutago/main_test.go`. They invoke `mainCmd` direc
 **After running `go test ./cmd/mutago/`**, always run `git restore example/example.go`. The integration tests invoke the mutation binary against the example package and the file is sometimes left with mutations applied.
 
 ## Agent skills
+
+Run the bundled verification scripts from a Git checkout. If a guide calls for
+`/statechart` and it is unavailable, inspect the TLC result against the local
+`.tla` model and `.cfg` file. Trace each failing step through the corresponding
+code. Run the guide's real-code probes even when the model passes. For changes
+to a covered function, compare it with the guide's sync commit and update the
+model and probes before advancing that commit.
 
 ### Issue tracker
 

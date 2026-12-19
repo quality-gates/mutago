@@ -30,6 +30,7 @@ _testmain.go
 !testdata/configs/*.yml.test
 
 # go-mutesting build output and run artifacts
+/mutago
 /go-mutesting
 report.json
 report.html

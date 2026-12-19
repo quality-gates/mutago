@@ -40,7 +40,6 @@ import (
 	"github.com/quality-gates/mutago/v2/internal/parser"
 	"github.com/quality-gates/mutago/v2/internal/reportmaker"
 	"github.com/quality-gates/mutago/v2/mutator"
-	"github.com/zimmski/osutil"
 )
 
 const (
@@ -585,7 +584,7 @@ func processFile(r *mutationRun, file string, testPkg string, coverProfile *cove
 		}
 		tmpFile := r.tmpDir + "/" + file
 		originalFile := fmt.Sprintf("%s.original", tmpFile)
-		if err := osutil.CopyFile(file, originalFile); err != nil {
+		if err := writeOriginalFile(file, originalFile, originalSource); err != nil {
 			return 0, returnError
 		}
 		console.Debug(r.opts, "Save original into %q", originalFile)
@@ -611,6 +610,18 @@ func processFile(r *mutationRun, file string, testPkg string, coverProfile *cove
 	}
 
 	return mutateFile(r, fc)
+}
+
+func writeOriginalFile(source, dest string, data []byte) error {
+	info, err := os.Stat(source)
+	if err != nil {
+		return err
+	}
+	mode := info.Mode()
+	if err := os.WriteFile(dest, data, mode); err != nil {
+		return err
+	}
+	return os.Chmod(dest, mode)
 }
 
 func mutateFile(r *mutationRun, fc *fileContext) (int, int) {
