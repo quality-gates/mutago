@@ -61,14 +61,14 @@ func f(x int) int {
 	assert.Equal(t, fresh, whole)
 }
 
-func TestAddCoveredNegativePositions(t *testing.T) {
-	idx := &identifierIndex{}
-	idx.addCovered(positionRange{start: 10, end: 20})
-	idx.addCovered(positionRange{start: -5, end: -3})
-	assert.False(t, idx.covers(-5, -2))
-	assert.True(t, idx.covers(-5, -3))
-	assert.True(t, idx.covers(10, 20))
-	assert.False(t, idx.covers(10, 21))
+func TestCoveredRangesNegativePositions(t *testing.T) {
+	var c coveredRanges
+	c.add(positionRange{start: 10, end: 20})
+	c.add(positionRange{start: -5, end: -3})
+	assert.False(t, c.covers(-5, -2))
+	assert.True(t, c.covers(-5, -3))
+	assert.True(t, c.covers(10, 20))
+	assert.False(t, c.covers(10, 21))
 }
 
 func TestIdentifierIndexOverlappingRanges(t *testing.T) {

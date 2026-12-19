@@ -32,13 +32,12 @@ type definitionEvent struct {
 type positionRange struct{ start, end token.Pos }
 
 type identifierIndex struct {
-	mu            sync.Mutex
-	events        []identifierEvent
-	defs          []definitionEvent
-	covered       []positionRange
-	coveredMaxEnd []token.Pos
-	seenNodes     map[ast.Node]struct{}
-	seenDefs      map[*ast.Ident]struct{}
+	mu        sync.Mutex
+	events    []identifierEvent
+	defs      []definitionEvent
+	covered   coveredRanges
+	seenNodes map[ast.Node]struct{}
+	seenDefs  map[*ast.Ident]struct{}
 }
 
 // ClearIdentifierCache releases per-type-check identifier indexes between runs.
@@ -58,11 +57,11 @@ func (idx *identifierIndex) Query(info *types.Info, stmts []ast.Stmt) []ast.Expr
 }
 
 func (idx *identifierIndex) ensure(info *types.Info, stmts []ast.Stmt, start, end token.Pos) {
-	if !idx.covers(start, end) {
+	if !idx.covered.covers(start, end) {
 		for _, stmt := range stmts {
 			idx.collect(info, stmt)
 		}
-		idx.addCovered(positionRange{start: start, end: end})
+		idx.covered.add(positionRange{start: start, end: end})
 	}
 }
 
@@ -104,39 +103,45 @@ func cloneIdentifierEvent(info *types.Info, expr ast.Expr) ast.Expr {
 	}
 }
 
-// addCovered records a collected range, keeping covered sorted by start
-// and coveredMaxEnd[i] as the largest end among covered[0..i].
-func (idx *identifierIndex) addCovered(r positionRange) {
-	if n := len(idx.covered); n == 0 || r.start >= idx.covered[n-1].start {
-		idx.covered = append(idx.covered, r)
+// coveredRanges tracks collected position ranges sorted by start.
+// maxEnd[i] is the largest end among ranges[0..i], so covers is a
+// binary search rather than a scan.
+type coveredRanges struct {
+	ranges []positionRange
+	maxEnd []token.Pos
+}
+
+func (c *coveredRanges) add(r positionRange) {
+	if n := len(c.ranges); n == 0 || r.start >= c.ranges[n-1].start {
+		c.ranges = append(c.ranges, r)
 		maxEnd := r.end
-		if n > 0 && idx.coveredMaxEnd[n-1] > maxEnd {
-			maxEnd = idx.coveredMaxEnd[n-1]
+		if n > 0 && c.maxEnd[n-1] > maxEnd {
+			maxEnd = c.maxEnd[n-1]
 		}
-		idx.coveredMaxEnd = append(idx.coveredMaxEnd, maxEnd)
+		c.maxEnd = append(c.maxEnd, maxEnd)
 		return
 	}
-	i := sort.Search(len(idx.covered), func(j int) bool { return idx.covered[j].start > r.start })
-	idx.covered = append(idx.covered, positionRange{})
-	copy(idx.covered[i+1:], idx.covered[i:])
-	idx.covered[i] = r
-	idx.coveredMaxEnd = append(idx.coveredMaxEnd, 0)
-	copy(idx.coveredMaxEnd[i+1:], idx.coveredMaxEnd[i:])
-	maxEnd := idx.covered[i].end
-	if i > 0 && idx.coveredMaxEnd[i-1] > maxEnd {
-		maxEnd = idx.coveredMaxEnd[i-1]
+	i := sort.Search(len(c.ranges), func(j int) bool { return c.ranges[j].start > r.start })
+	c.ranges = append(c.ranges, positionRange{})
+	copy(c.ranges[i+1:], c.ranges[i:])
+	c.ranges[i] = r
+	c.maxEnd = append(c.maxEnd, 0)
+	copy(c.maxEnd[i+1:], c.maxEnd[i:])
+	maxEnd := c.ranges[i].end
+	if i > 0 && c.maxEnd[i-1] > maxEnd {
+		maxEnd = c.maxEnd[i-1]
 	}
-	for j := i; j < len(idx.covered); j++ {
-		if idx.covered[j].end > maxEnd {
-			maxEnd = idx.covered[j].end
+	for j := i; j < len(c.ranges); j++ {
+		if c.ranges[j].end > maxEnd {
+			maxEnd = c.ranges[j].end
 		}
-		idx.coveredMaxEnd[j] = maxEnd
+		c.maxEnd[j] = maxEnd
 	}
 }
 
-func (idx *identifierIndex) covers(start, end token.Pos) bool {
-	i := sort.Search(len(idx.covered), func(j int) bool { return idx.covered[j].start > start }) - 1
-	return i >= 0 && idx.coveredMaxEnd[i] >= end
+func (c *coveredRanges) covers(start, end token.Pos) bool {
+	i := sort.Search(len(c.ranges), func(j int) bool { return c.ranges[j].start > start }) - 1
+	return i >= 0 && c.maxEnd[i] >= end
 }
 
 // insertEvent keeps events sorted by position. Statements are usually
