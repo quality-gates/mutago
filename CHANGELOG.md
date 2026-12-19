@@ -14,6 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 - Custom `--exec` runs no longer wait indefinitely after `--exec-timeout` when descendants hold stdout or stderr open. On Unix, mutago also kills descendants in the runner's process group (#401).
 
 ### Changed
+- Reduce the size of the development image by building the Git hook tools in a separate stage.
 - `./...` no longer mutates nested modules listed in `go.work`; name them as extra targets (`./... ./tools/...`). In a repository with `go.work` but no root `go.mod`, `./...` now exits 3 with no source files, so name each module (#403).
 
 ## [v2.10.46] (2026-12-05)
