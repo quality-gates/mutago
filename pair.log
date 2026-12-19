@@ -1,0 +1,14 @@
+image,run,bytes,seconds,packages,errors
+mutago-hill:base,1,915110959,14.652,2,0
+mutago-hill:deps,1,859602822,14.341,2,0
+mutago-hill:base,2,915110959,14.699,2,0
+mutago-hill:deps,2,859602822,13.787,2,0
+mutago-hill:base,3,915110959,12.537,2,0
+mutago-hill:deps,3,859602822,13.180,2,0
+mutago-hill:base,4,915110959,13.392,2,0
+mutago-hill:deps,4,859602822,14.444,2,0
+mutago-hill:base,5,915110959,13.174,2,0
+mutago-hill:deps,5,859602822,13.642,2,0
+mutago-hill:base bytes 915110959 915110959 915110959 seconds median/min/max 13.392 12.537 14.699
+mutago-hill:deps bytes 859602822 859602822 859602822 seconds median/min/max 13.787 13.18 14.444
+containers 10 errors 0

@@ -1,0 +1,18 @@
+diff --git a/dev.Dockerfile b/dev.Dockerfile
+index 925a8e1..a2aa33f 100644
+--- a/dev.Dockerfile
++++ b/dev.Dockerfile
+@@ -4,8 +4,11 @@ RUN apk add --no-cache bash curl diffutils gcc git grep make musl-dev \
+ 
+ WORKDIR /workspace
+ RUN git config --global --add safe.directory /workspace
+-COPY Makefile go.mod go.sum ./
+-RUN go mod download && make install-tools
++COPY Makefile ./
++RUN --mount=type=cache,target=/go/pkg/mod make install-tools
++
++COPY go.mod go.sum ./
++RUN go mod download
+ 
+ COPY . .
+ RUN go install ./cmd/mutago

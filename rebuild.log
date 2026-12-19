@@ -1,0 +1,20 @@
+variant,edit,install_seconds
+base,1,1.6
+final,1,4.4
+deps,1,1.6
+base,2,1.8
+final,2,5.0
+deps,2,1.5
+base,3,1.6
+final,3,4.2
+deps,3,1.4
+base,4,1.6
+final,4,4.2
+deps,4,1.4
+base,5,2.0
+final,5,7.0
+deps,5,2.4
+base median/min/max 1.6 1.6 2.0
+final median/min/max 4.4 4.2 7.0
+deps median/min/max 1.5 1.4 2.4
+builds 15 errors 0

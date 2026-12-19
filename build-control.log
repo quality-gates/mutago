@@ -1,0 +1,40 @@
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load remote build context
+#1 DONE 0.1s
+
+#2 copy /context /
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/golang:1.26-alpine
+#3 DONE 0.6s
+
+#4 [1/8] FROM docker.io/library/golang:1.26-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe
+#4 DONE 0.0s
+
+#5 [2/8] RUN apk add --no-cache bash curl diffutils gcc git grep make musl-dev     openjdk21-jre-headless perl-utils python3 tini
+#5 CACHED
+
+#6 [6/8] RUN go mod download && make install-tools
+#6 CACHED
+
+#7 [3/8] WORKDIR /workspace
+#7 CACHED
+
+#8 [4/8] RUN git config --global --add safe.directory /workspace
+#8 CACHED
+
+#9 [5/8] COPY Makefile go.mod go.sum ./
+#9 CACHED
+
+#10 [7/8] COPY . .
+#10 CACHED
+
+#11 [8/8] RUN go install ./cmd/mutago
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:f93b7e14f4a43f1f836c8942831efd66e4e5b9f9be016f930b6a8bd531d95343 done
+#12 naming to docker.io/library/mutago-hill:control done
+#12 DONE 0.0s

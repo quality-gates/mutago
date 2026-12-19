@@ -1,0 +1,26 @@
+image,run,bytes,seconds,packages,errors
+mutago-hill:base,1,915110959,12.549,2,0
+mutago-hill:tools,1,898684456,12.721,2,0
+mutago-hill:stage,1,874717237,12.441,2,0
+mutago-hill:java,1,899972218,13.923,2,0
+mutago-hill:base,2,915110959,12.411,2,0
+mutago-hill:tools,2,898684456,16.558,2,0
+mutago-hill:stage,2,874717237,15.510,2,0
+mutago-hill:java,2,899972218,14.117,2,0
+mutago-hill:base,3,915110959,13.597,2,0
+mutago-hill:tools,3,898684456,12.345,2,0
+mutago-hill:stage,3,874717237,12.284,2,0
+mutago-hill:java,3,899972218,12.665,2,0
+mutago-hill:base,4,915110959,12.535,2,0
+mutago-hill:tools,4,898684456,13.107,2,0
+mutago-hill:stage,4,874717237,13.079,2,0
+mutago-hill:java,4,899972218,13.266,2,0
+mutago-hill:base,5,915110959,16.608,2,0
+mutago-hill:tools,5,898684456,21.436,2,0
+mutago-hill:stage,5,874717237,18.286,2,0
+mutago-hill:java,5,899972218,17.259,2,0
+mutago-hill:base bytes 915110959 915110959 915110959 seconds median/min/max 12.549 12.411 16.608
+mutago-hill:tools bytes 898684456 898684456 898684456 seconds median/min/max 13.107 12.345 21.436
+mutago-hill:stage bytes 874717237 874717237 874717237 seconds median/min/max 13.079 12.284 18.286
+mutago-hill:java bytes 899972218 899972218 899972218 seconds median/min/max 13.923 12.665 17.259
+containers 20 errors 0

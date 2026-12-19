@@ -1,0 +1,106 @@
+go version go1.26.12 linux/arm64
+/bin/bash
+/usr/bin/git
+/usr/bin/curl
+/usr/bin/python3
+/usr/bin/java
+/usr/bin/shasum
+/usr/bin/gcc
+/go/bin/gocyclo
+/go/bin/ineffassign
+/go/bin/messgo
+/go/bin/mutago
+all modules verified
+./scripts/ci/gofmt.sh
+gofmt:
+go vet ./...
+gocyclo -over 15 .
+messgo . text go,codesize --ignore-tests --exclude testdata,example,docs
+go test -race -timeout 10m  ./internal/parser ./internal/importing
+ok  	github.com/quality-gates/mutago/v2/internal/parser	2.186s
+ok  	github.com/quality-gates/mutago/v2/internal/importing	2.068s
+make: 'internal/parser' is up to date.
+make: 'internal/importing' is up to date.
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.113s
+
+OK
+Checking ordinary completion in the model
+PASS: ordinary completion preserves the source in the model
+Checking cancellation and timeout in the model
+PASS: the model preserves the source on every explored path
+Checking the real custom executor and both bundled scripts
+=== RUN   TestCustomExecRestoresSource
+=== RUN   TestCustomExecRestoresSource/test-mutated-package.sh/normal
+=== RUN   TestCustomExecRestoresSource/test-mutated-package.sh/cancel
+=== RUN   TestCustomExecRestoresSource/test-mutated-package.sh/timeout
+=== RUN   TestCustomExecRestoresSource/test-current-directory.sh/normal
+=== RUN   TestCustomExecRestoresSource/test-current-directory.sh/cancel
+=== RUN   TestCustomExecRestoresSource/test-current-directory.sh/timeout
+--- PASS: TestCustomExecRestoresSource (2.06s)
+    --- PASS: TestCustomExecRestoresSource/test-mutated-package.sh/normal (0.01s)
+    --- PASS: TestCustomExecRestoresSource/test-mutated-package.sh/cancel (0.01s)
+    --- PASS: TestCustomExecRestoresSource/test-mutated-package.sh/timeout (1.00s)
+    --- PASS: TestCustomExecRestoresSource/test-current-directory.sh/normal (0.01s)
+    --- PASS: TestCustomExecRestoresSource/test-current-directory.sh/cancel (0.01s)
+    --- PASS: TestCustomExecRestoresSource/test-current-directory.sh/timeout (1.00s)
+PASS
+ok  	github.com/quality-gates/mutago/v2/internal/engine	2.060s
+PASS: the real scripts preserved the source in every probe
+go version go1.26.12 linux/arm64
+ESCAPED conf.go:18 (branch/if)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:21 (branch/if)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:24 (branch/if)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:17 (conditional/negated)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:20 (conditional/negated)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (conditional/negated)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (conditional/negated)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (expression/comparison)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (expression/comparison)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ESCAPED conf.go:17 (expression/error-guard)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (expression/logical)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (expression/remove)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (expression/remove)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (numbers/decrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:23 (numbers/incrementer)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:26 (statement/return)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:18 (statement/return)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:21 (statement/return)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+KILLED conf.go:24 (statement/return)
+------------------------------------------------------------------------------------------------------------------------------------------------------
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+
+Per-mutator breakdown:
+  branch/if                            killed   2 / 3    (67%)
+  conditional/negated                  killed   4 / 4    (100%)
+  expression/comparison                killed   2 / 2    (100%)
+  expression/error-guard               killed   0 / 1    (0%)
+  expression/logical                   killed   1 / 1    (100%)
+  expression/remove                    killed   2 / 2    (100%)
+  numbers/decrementer                  killed   2 / 2    (100%)
+  numbers/incrementer                  killed   2 / 2    (100%)
+  statement/return                     killed   4 / 4    (100%)
+OK: type-dependent mutators produced mutants

@@ -1,0 +1,16 @@
+a045a0fd51e1afea43901ef087d2f50c75b7d2989a4e0b6b188d51016ea4f54f  /go/bin/mutago
+1
+  [19] .debug_info       PROGBITS         0000000000000000  008583c0
+total 27228
+-rwxr-xr-x    1 root     root       3526714 Dec 19 17:55 gocyclo
+-rwxr-xr-x    1 root     root       6936678 Dec 19 17:55 ineffassign
+-rwxr-xr-x    1 root     root       5785534 Dec 19 17:55 messgo
+-rwxr-xr-x    1 root     root      11623114 Dec 19 17:55 mutago
+a045a0fd51e1afea43901ef087d2f50c75b7d2989a4e0b6b188d51016ea4f54f  /go/bin/mutago
+1
+  [19] .debug_info       PROGBITS         0000000000000000  008583c0
+total 22308
+-rwxr-xr-x    1 root     root       2424994 Dec 19 18:06 gocyclo
+-rwxr-xr-x    1 root     root       4784290 Dec 19 18:06 ineffassign
+-rwxr-xr-x    1 root     root       3997858 Dec 19 18:06 messgo
+-rwxr-xr-x    1 root     root      11623114 Dec 19 18:10 mutago

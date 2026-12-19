@@ -1,0 +1,55 @@
+#0 building with "orbstack" instance using docker driver
+
+#1 [internal] load remote build context
+#1 DONE 0.1s
+
+#2 copy /context /
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/golang:1.26-alpine
+#3 DONE 0.3s
+
+#4 [base 1/1] FROM docker.io/library/golang:1.26-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe
+#4 DONE 0.0s
+
+#5 [tools 2/3] COPY Makefile ./
+#5 CACHED
+
+#6 [tools 1/3] RUN apk add --no-cache make
+#6 CACHED
+
+#7 [tools 3/3] RUN GOFLAGS=-ldflags=-s make install-tools
+#7 CACHED
+
+#8 [stage-2 2/9] WORKDIR /workspace
+#8 CACHED
+
+#9 [stage-2 4/9] COPY go.mod go.sum ./
+#9 CACHED
+
+#10 [stage-2 5/9] RUN go mod download
+#10 CACHED
+
+#11 [stage-2 1/9] RUN apk add --no-cache bash curl diffutils gcc git grep make musl-dev     openjdk21-jre-headless perl-utils python3 '!python3-pyc' tini
+#11 CACHED
+
+#12 [stage-2 3/9] RUN git config --global --add safe.directory /workspace
+#12 CACHED
+
+#13 [stage-2 6/9] RUN --mount=type=bind,source=scripts,target=/workspace/scripts python3 -m unittest discover -s scripts
+#13 CACHED
+
+#14 [stage-2 7/9] COPY . .
+#14 DONE 0.3s
+
+#15 [stage-2 8/9] RUN go install ./cmd/mutago
+#15 DONE 5.8s
+
+#16 [stage-2 9/9] COPY --from=tools /go/bin/ /go/bin/
+#16 DONE 0.1s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 0.3s done
+#17 writing image sha256:873ec0ea33887c863030241bd3949f441d58c8413e3539f25d22a309663d127d done
+#17 DONE 0.3s

@@ -1,0 +1,35 @@
+ok  	github.com/quality-gates/mutago/v2	0.001s
+ok  	github.com/quality-gates/mutago/v2/astutil	0.131s
+ok  	github.com/quality-gates/mutago/v2/cmd/mutago	167.873s
+ok  	github.com/quality-gates/mutago/v2/example	0.001s
+ok  	github.com/quality-gates/mutago/v2/example/sub	0.001s
+ok  	github.com/quality-gates/mutago/v2/internal/annotation	0.007s
+ok  	github.com/quality-gates/mutago/v2/internal/baseline	0.002s
+ok  	github.com/quality-gates/mutago/v2/internal/console	0.001s
+ok  	github.com/quality-gates/mutago/v2/internal/coverage	4.307s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	11.671s
+ok  	github.com/quality-gates/mutago/v2/internal/filter	0.002s
+ok  	github.com/quality-gates/mutago/v2/internal/gitdiff	0.079s
+ok  	github.com/quality-gates/mutago/v2/internal/importing	0.101s
+ok  	github.com/quality-gates/mutago/v2/internal/importing/cgofixture	0.001s
+ok  	github.com/quality-gates/mutago/v2/internal/importing/filepathfixtures	0.001s [no tests to run]
+?   	github.com/quality-gates/mutago/v2/internal/importing/filepathfixtures/secondfixturespackage	[no test files]
+ok  	github.com/quality-gates/mutago/v2/internal/models	0.001s
+ok  	github.com/quality-gates/mutago/v2/internal/parser	0.073s
+ok  	github.com/quality-gates/mutago/v2/internal/reportmaker	0.002s
+ok  	github.com/quality-gates/mutago/v2/internal/sourcepath	0.001s
+?   	github.com/quality-gates/mutago/v2/internal/version	[no test files]
+ok  	github.com/quality-gates/mutago/v2/mutator	0.001s
+ok  	github.com/quality-gates/mutago/v2/mutator/arithmetic	0.033s
+ok  	github.com/quality-gates/mutago/v2/mutator/branch	0.111s
+ok  	github.com/quality-gates/mutago/v2/mutator/composite	0.077s
+ok  	github.com/quality-gates/mutago/v2/mutator/concurrency	0.031s
+ok  	github.com/quality-gates/mutago/v2/mutator/conditional	0.030s
+ok  	github.com/quality-gates/mutago/v2/mutator/expression	0.084s
+ok  	github.com/quality-gates/mutago/v2/mutator/loop	0.081s
+ok  	github.com/quality-gates/mutago/v2/mutator/numbers	0.034s
+ok  	github.com/quality-gates/mutago/v2/mutator/select	0.052s
+ok  	github.com/quality-gates/mutago/v2/mutator/statement	0.286s
+ok  	github.com/quality-gates/mutago/v2/scripts	58.982s
+ok  	github.com/quality-gates/mutago/v2/scripts/exec	3.328s
+?   	github.com/quality-gates/mutago/v2/test	[no test files]

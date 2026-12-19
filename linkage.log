@@ -1,0 +1,24 @@
+/go/bin/gocyclo
+	build	CGO_ENABLED=1
+There is no dynamic section in this file.
+/go/bin/ineffassign
+	build	CGO_ENABLED=1
+There is no dynamic section in this file.
+/go/bin/messgo
+	build	CGO_ENABLED=1
+There is no dynamic section in this file.
+/go/bin/mutago
+	build	CGO_ENABLED=1
+There is no dynamic section in this file.
+/go/bin/gocyclo
+	build	CGO_ENABLED=0
+There is no dynamic section in this file.
+/go/bin/ineffassign
+	build	CGO_ENABLED=0
+There is no dynamic section in this file.
+/go/bin/messgo
+	build	CGO_ENABLED=0
+There is no dynamic section in this file.
+/go/bin/mutago
+	build	CGO_ENABLED=1
+There is no dynamic section in this file.

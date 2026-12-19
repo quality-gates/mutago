@@ -1,0 +1,13 @@
+diff --git a/dev.Dockerfile b/dev.Dockerfile
+index 925a8e1..680eeee 100644
+--- a/dev.Dockerfile
++++ b/dev.Dockerfile
+@@ -1,6 +1,7 @@
+ FROM golang:1.26-alpine
+ RUN apk add --no-cache bash curl diffutils gcc git grep make musl-dev \
+-    openjdk21-jre-headless perl-utils python3 tini
++    openjdk21-jre-headless perl-utils python3 tini \
++    && rm -f /usr/lib/jvm/java-21-openjdk/lib/server/classes_nocoops.jsa
+ 
+ WORKDIR /workspace
+ RUN git config --global --add safe.directory /workspace

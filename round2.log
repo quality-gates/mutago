@@ -1,0 +1,26 @@
+image,run,bytes,seconds,packages,errors
+mutago-hill:base,1,915110959,14.780,2,0
+mutago-hill:pyc,1,902952490,13.875,2,0
+mutago-hill:stage,1,874717237,13.469,2,0
+mutago-hill:strip,1,869675457,12.515,2,0
+mutago-hill:base,2,915110959,11.966,2,0
+mutago-hill:pyc,2,902952490,12.764,2,0
+mutago-hill:stage,2,874717237,12.786,2,0
+mutago-hill:strip,2,869675457,12.878,2,0
+mutago-hill:base,3,915110959,13.099,2,0
+mutago-hill:pyc,3,902952490,13.020,2,0
+mutago-hill:stage,3,874717237,16.820,2,0
+mutago-hill:strip,3,869675457,21.479,2,0
+mutago-hill:base,4,915110959,17.958,2,0
+mutago-hill:pyc,4,902952490,17.011,2,0
+mutago-hill:stage,4,874717237,18.665,2,0
+mutago-hill:strip,4,869675457,18.978,2,0
+mutago-hill:base,5,915110959,18.500,2,0
+mutago-hill:pyc,5,902952490,23.362,2,0
+mutago-hill:stage,5,874717237,19.142,2,0
+mutago-hill:strip,5,869675457,19.102,2,0
+mutago-hill:base bytes 915110959 915110959 915110959 seconds median/min/max 14.78 11.966 18.5
+mutago-hill:pyc bytes 902952490 902952490 902952490 seconds median/min/max 13.875 12.764 23.362
+mutago-hill:stage bytes 874717237 874717237 874717237 seconds median/min/max 16.82 12.786 19.142
+mutago-hill:strip bytes 869675457 869675457 869675457 seconds median/min/max 18.978 12.515 21.479
+containers 20 errors 0

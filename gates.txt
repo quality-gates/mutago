@@ -1,0 +1,45 @@
+base
+all modules verified
+PASS: the real scripts preserved the source in every probe
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants
+tools
+all modules verified
+PASS: the real scripts preserved the source in every probe
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants
+stage
+all modules verified
+PASS: the real scripts preserved the source in every probe
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants
+java
+all modules verified
+PASS: the real scripts preserved the source in every probe
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants
+pyc
+all modules verified
+PASS: the real scripts preserved the source in every probe
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants
+strip
+all modules verified
+PASS: the real scripts preserved the source in every probe
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants
+warm
+all modules verified
+PASS: the real scripts preserved the source in every probe
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants
+combined
+all modules verified
+PASS: the real scripts preserved the source in every probe
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants
+deps
+all modules verified
+PASS: the real scripts preserved the source in every probe
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants

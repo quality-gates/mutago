@@ -1,0 +1,10 @@
+all modules verified
+  [19] .debug_info       PROGBITS         0000000000000000  008583c0
+Ran 3 tests in 0.095s
+OK
+mutago dev
+The mutation score is 0.00% (0 killed, 0 escaped, 0 errored, 0 not covered, 0 skipped, 0 total)
+ok  	github.com/quality-gates/mutago/v2	0.001s
+Missing-reset implementation failed the restoration probe as expected.
+Wrong-phase implementation failed the handshake probe as expected.
+ok  	github.com/quality-gates/mutago/v2	0.001s
