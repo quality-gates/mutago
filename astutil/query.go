@@ -35,7 +35,7 @@ type identifierIndex struct {
 	mu        sync.Mutex
 	events    []identifierEvent
 	defs      []definitionEvent
-	covered   []positionRange
+	covered   coveredRanges
 	seenNodes map[ast.Node]struct{}
 	seenDefs  map[*ast.Ident]struct{}
 }
@@ -57,13 +57,11 @@ func (idx *identifierIndex) Query(info *types.Info, stmts []ast.Stmt) []ast.Expr
 }
 
 func (idx *identifierIndex) ensure(info *types.Info, stmts []ast.Stmt, start, end token.Pos) {
-	if !idx.covers(start, end) {
+	if !idx.covered.covers(start, end) {
 		for _, stmt := range stmts {
 			idx.collect(info, stmt)
 		}
-		idx.covered = append(idx.covered, positionRange{start: start, end: end})
-		sort.Slice(idx.events, func(i, j int) bool { return idx.events[i].pos < idx.events[j].pos })
-		sort.Slice(idx.defs, func(i, j int) bool { return idx.defs[i].pos < idx.defs[j].pos })
+		idx.covered.add(positionRange{start: start, end: end})
 	}
 }
 
@@ -105,13 +103,69 @@ func cloneIdentifierEvent(info *types.Info, expr ast.Expr) ast.Expr {
 	}
 }
 
-func (idx *identifierIndex) covers(start, end token.Pos) bool {
-	for _, covered := range idx.covered {
-		if covered.start <= start && covered.end >= end {
-			return true
+// coveredRanges tracks collected position ranges sorted by start.
+// maxEnd[i] is the largest end among ranges[0..i], so covers is a
+// binary search rather than a scan.
+type coveredRanges struct {
+	ranges []positionRange
+	maxEnd []token.Pos
+}
+
+func (c *coveredRanges) add(r positionRange) {
+	if n := len(c.ranges); n == 0 || r.start >= c.ranges[n-1].start {
+		c.ranges = append(c.ranges, r)
+		maxEnd := r.end
+		if n > 0 && c.maxEnd[n-1] > maxEnd {
+			maxEnd = c.maxEnd[n-1]
 		}
+		c.maxEnd = append(c.maxEnd, maxEnd)
+		return
 	}
-	return false
+	i := sort.Search(len(c.ranges), func(j int) bool { return c.ranges[j].start > r.start })
+	c.ranges = append(c.ranges, positionRange{})
+	copy(c.ranges[i+1:], c.ranges[i:])
+	c.ranges[i] = r
+	c.maxEnd = append(c.maxEnd, 0)
+	copy(c.maxEnd[i+1:], c.maxEnd[i:])
+	maxEnd := c.ranges[i].end
+	if i > 0 && c.maxEnd[i-1] > maxEnd {
+		maxEnd = c.maxEnd[i-1]
+	}
+	for j := i; j < len(c.ranges); j++ {
+		if c.ranges[j].end > maxEnd {
+			maxEnd = c.ranges[j].end
+		}
+		c.maxEnd[j] = maxEnd
+	}
+}
+
+func (c *coveredRanges) covers(start, end token.Pos) bool {
+	i := sort.Search(len(c.ranges), func(j int) bool { return c.ranges[j].start > start }) - 1
+	return i >= 0 && c.maxEnd[i] >= end
+}
+
+// insertEvent keeps events sorted by position. Statements are usually
+// queried in source order, so the tail append covers the common case.
+func (idx *identifierIndex) insertEvent(e identifierEvent) {
+	if n := len(idx.events); n == 0 || e.pos >= idx.events[n-1].pos {
+		idx.events = append(idx.events, e)
+		return
+	}
+	i := sort.Search(len(idx.events), func(j int) bool { return idx.events[j].pos > e.pos })
+	idx.events = append(idx.events, identifierEvent{})
+	copy(idx.events[i+1:], idx.events[i:])
+	idx.events[i] = e
+}
+
+func (idx *identifierIndex) insertDef(d definitionEvent) {
+	if n := len(idx.defs); n == 0 || d.pos >= idx.defs[n-1].pos {
+		idx.defs = append(idx.defs, d)
+		return
+	}
+	i := sort.Search(len(idx.defs), func(j int) bool { return idx.defs[j].pos > d.pos })
+	idx.defs = append(idx.defs, definitionEvent{})
+	copy(idx.defs[i+1:], idx.defs[i:])
+	idx.defs[i] = d
 }
 
 func (idx *identifierIndex) collect(info *types.Info, root ast.Node) {
@@ -144,7 +198,7 @@ func (idx *identifierIndex) collectSelector(info *types.Info, selector *ast.Sele
 	if root := selectorRoot(selector); root != nil {
 		object = info.Uses[root]
 	}
-	idx.events = append(idx.events, identifierEvent{pos: selector.Pos(), expr: selector, object: object})
+	idx.insertEvent(identifierEvent{pos: selector.Pos(), expr: selector, object: object})
 	idx.seenNodes[selector] = struct{}{}
 	return false
 }
@@ -160,7 +214,7 @@ func (idx *identifierIndex) collectDefinition(info *types.Info, ident *ast.Ident
 	if _, seen := idx.seenDefs[ident]; seen {
 		return
 	}
-	idx.defs = append(idx.defs, definitionEvent{pos: ident.Pos(), object: object})
+	idx.insertDef(definitionEvent{pos: ident.Pos(), object: object})
 	idx.seenDefs[ident] = struct{}{}
 }
 
@@ -176,7 +230,7 @@ func (idx *identifierIndex) collectIdentifier(info *types.Info, ident *ast.Ident
 	if _, seen := idx.seenNodes[ident]; seen {
 		return
 	}
-	idx.events = append(idx.events, identifierEvent{pos: ident.Pos(), expr: ident, object: object})
+	idx.insertEvent(identifierEvent{pos: ident.Pos(), expr: ident, object: object})
 	idx.seenNodes[ident] = struct{}{}
 }
 
