@@ -1,0 +1,22 @@
+Mutago   /   Standalone development on Linux ARM64
+
+Original image   /   go build ./...
+osutil v1.7.1/capture_linux.go:136:19: undefined: syscall.Dup2
+
+From a Git archive   /   No host mounts or .git directory
+go version go1.26.12 linux/arm64
+go test -race -timeout 10m  ./internal/importing ./internal/parser
+ok  github.com/quality-gates/mutago/v2/internal/importing  4.754s
+ok  github.com/quality-gates/mutago/v2/internal/parser  2.401s
+Ran 3 tests in 0.238s   OK
+
+Mutation smoke test   /   scripts/ci/toolchain-compat.sh
+The mutation score is 90.48% (19 killed, 2 escaped, 0 errored, 0 not covered, 0 skipped, 21 total)
+OK: type-dependent mutators produced mutants
+
+Source backups   /   writeOriginalFile
+The mutation score is 100.00% (9 killed, 0 escaped, 0 errored, 0 not covered, 0 skipped, 9 total)
+
+Custom executor   /   Normal exit, cancellation and timeout
+PASS: the model preserves the source on every explored path
+PASS: the real scripts preserved the source in every probe
