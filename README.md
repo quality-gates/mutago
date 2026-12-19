@@ -920,7 +920,8 @@ If you want the smallest possible tool to run locally and see which mutants surv
 
 ### Run the tests in Docker
 
-Start in the repository root. Docker and internet access are enough. The image
+Start in the repository root with Docker BuildKit enabled and internet access.
+The build runs the Python tests to cache the modules they use. The image
 includes the source, the `mutago` binary, and the development tools.
 
 ```bash

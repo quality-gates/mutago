@@ -7,12 +7,13 @@ RUN GOFLAGS=-ldflags=-s make install-tools
 
 FROM base
 RUN apk add --no-cache bash curl diffutils gcc git grep make musl-dev \
-    openjdk21-jre-headless perl-utils python3 tini
+    openjdk21-jre-headless perl-utils python3 '!python3-pyc' tini
 
 WORKDIR /workspace
 RUN git config --global --add safe.directory /workspace
 COPY go.mod go.sum ./
 RUN go mod download
+RUN --mount=type=bind,source=scripts,target=/workspace/scripts python3 -m unittest discover -s scripts
 
 COPY . .
 RUN go install ./cmd/mutago
