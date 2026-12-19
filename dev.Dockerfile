@@ -12,7 +12,7 @@ RUN apk add --no-cache bash curl diffutils gcc git grep make musl-dev \
 WORKDIR /workspace
 RUN git config --global --add safe.directory /workspace
 COPY go.mod go.sum ./
-RUN go mod download
+RUN go mod download && go build golang.org/x/tools/go/packages
 RUN --mount=type=bind,source=scripts,target=/workspace/scripts python3 -m unittest discover -s scripts
 
 COPY . .
