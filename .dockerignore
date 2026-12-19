@@ -1,4 +1,5 @@
 .git/
 .worktrees/
 engine.test
+/mutago
 report.json

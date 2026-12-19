@@ -25,3 +25,21 @@ jobs:
         env:
           GOTOOLCHAIN: local
         run: ./scripts/ci/toolchain-compat.sh
+
+  dev-image:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build from tracked files without Git history
+        run: git archive HEAD | docker build -f dev.Dockerfile -t mutago-dev -
+      - name: Test the standalone image
+        run: docker run --rm --cpus=2 --memory=2g mutago-dev
+      - name: Check development tools and run a mutation test
+        run: |
+          docker run --rm --cpus=2 --memory=2g mutago-dev sh -ec '
+            make lint
+            make test ./internal/importing ./internal/parser
+            python3 -m unittest discover -s scripts
+            ./scripts/ci/toolchain-compat.sh
+          '

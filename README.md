@@ -918,6 +918,36 @@ If you want the smallest possible tool to run locally and see which mutants surv
 
 ## Development checks
 
+### Run the tests in Docker
+
+Start in the repository root. Docker and internet access are enough. The image
+includes the source, the `mutago` binary, and the development tools.
+
+```bash
+docker build -f dev.Dockerfile -t mutago-dev .
+docker run --rm --cpus=2 --memory=2g mutago-dev
+docker run --rm --cpus=2 --memory=2g mutago-dev make lint
+docker run --rm --cpus=2 --memory=2g mutago-dev ./scripts/ci/toolchain-compat.sh
+```
+
+The default command runs `go test ./...`. The last command runs mutation tests
+on a small Go package. For the full mutation gate without Git history, run
+`./scripts/check-change.sh --full` in the image.
+
+### Work on a checkout
+
+To test local edits without rebuilding the image, mount a standalone clone.
+Git hooks and changed-line checks need the clone's `.git` directory and history.
+
+```bash
+docker run --rm -it --cpus=2 --memory=2g -v "$PWD:/workspace" mutago-dev bash
+```
+
+Inside the shell, run `make test` for the race detector or
+`make test ./internal/parser` for one package. Run `make install` to refresh
+the installed binary after edits. Without Docker, install Go, a C compiler,
+Git, Bash, GNU diff and Make, then run `make install-tools` for the hook tools.
+
 After building and testing, stage new Go files and run the local self-mutation gate:
 
 ```bash

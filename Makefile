@@ -1,86 +1,66 @@
-.PHONY: all clean clean-coverage generate install install-dependencies install-tools lint test test-verbose test-verbose-with-coverage
+TEST_TARGETS := test test-verbose test-verbose-with-coverage
+TARGETS := all build clean clean-coverage generate install install-dependencies install-tools lint \
+	ci-errcheck ci-gofmt ci-govet ci-lint $(TEST_TARGETS)
+.PHONY: $(TARGETS)
 
-export ARGS := $(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))
-export PKG := github.com/avito-tech/go-mutesting
-export ROOT_DIR := $(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
-
-export TEST_TIMEOUT_IN_SECONDS := 240
-
-$(eval $(ARGS):;@:) # turn arguments into do-nothing targets
-export ARGS
-
-ifdef ARGS
-	PKG_TEST := $(ARGS)
-else
-	PKG_TEST := $(PKG)/...
-endif
+export PKG := .
+export ROOT_DIR := $(CURDIR)
+export PATH := $(or $(shell go env GOBIN),$(shell go env GOPATH)/bin):$(PATH)
 
 all: install-dependencies install-tools install lint test
-.PHONY: all
+
+build:
+	go build ./cmd/mutago
 
 clean:
-	go clean -i $(PKG)/...
-	go clean -i -race $(PKG)/...
-.PHONY: clean
+	go clean -i ./...
+	go clean -i -race ./...
 
 clean-coverage:
-	find $(ROOT_DIR) | grep .coverprofile | xargs rm
-.PHONY: clean-coverage
+	find . -type f -name '*.coverprofile' -delete
 
 generate: clean
-	go generate $(PKG)/...
-.PHONY: generate
+	go generate ./...
 
 install:
-	go install -v $(PKG)/...
-.PHONY: install
+	go install ./cmd/mutago
 
 install-dependencies:
-	go get -t -v $(PKG)/...
-	go test -v $(PKG)/...
-.PHONY: install-dependencies
+	go mod download
 
 install-tools:
-	# generation
-	go install golang.org/x/tools/cmd/stringer
+	go install github.com/fzipp/gocyclo/cmd/gocyclo@v0.6.0
+	go install github.com/gordonklaus/ineffassign@v0.2.0
+	go install github.com/quality-gates/messgo/cmd/messgo@v0.5.0
 
-	# linting
-	go install golang.org/x/lint/golint@latest
-	go install github.com/kisielk/errcheck@latest
+lint: ci-gofmt ci-govet
+	gocyclo -over 15 .
+	messgo . text go,codesize --ignore-tests --exclude testdata,example,docs
 
-	# code coverage
-	go install github.com/onsi/ginkgo/ginkgo@latest
-	go install github.com/modocache/gover@latest
-	go install github.com/mattn/goveralls@latest
-.PHONY: install-tools
+ifneq ($(filter $(TEST_TARGETS),$(MAKECMDGOALS)),)
+PACKAGE_GOALS := $(filter-out $(TARGETS),$(MAKECMDGOALS))
+ifneq ($(PACKAGE_GOALS),)
+$(PACKAGE_GOALS): ; @:
+# Make strips ./ from command-line goals, but Go needs it for local packages.
+PACKAGES := $(foreach pkg,$(PACKAGE_GOALS),$(if $(filter github.com/%,$(pkg)),$(pkg),./$(pkg)))
+endif
+endif
 
-lint: ci-errcheck ci-gofmt ci-govet ci-lint
-.PHONY: lint
-
-test:
-	go test -race -test.timeout "$(TEST_TIMEOUT_IN_SECONDS)s" $(PKG_TEST)
-.PHONY: test
-
-test-verbose:
-	go test -race -test.timeout "$(TEST_TIMEOUT_IN_SECONDS)s" -v $(PKG_TEST)
-.PHONY: test-verbose
-
-test-verbose-with-coverage:
-	ginkgo -r -v -cover -race -skipPackage="testdata"
-.PHONY: test-verbose-with-coverage
+test-verbose: TEST_FLAGS := -v
+test-verbose-with-coverage: TEST_FLAGS := -v -cover
+$(TEST_TARGETS):
+	go test -race -timeout 10m $(TEST_FLAGS) $(or $(PACKAGES),./...)
 
 ci-errcheck:
-	$(ROOT_DIR)/scripts/ci/errcheck.sh
-.PHONY: ci-errcheck
+	@command -v errcheck >/dev/null || go install github.com/kisielk/errcheck@v1.30.0
+	./scripts/ci/errcheck.sh
 
 ci-gofmt:
-	$(ROOT_DIR)/scripts/ci/gofmt.sh
-.PHONY: ci-gofmt
+	./scripts/ci/gofmt.sh
 
 ci-govet:
-	$(ROOT_DIR)/scripts/ci/govet.sh
-.PHONY: ci-govet
+	go vet ./...
 
 ci-lint:
-	$(ROOT_DIR)/scripts/ci/lint.sh
-.PHONY: ci-lint
+	@command -v golint >/dev/null || go install golang.org/x/lint/golint@v0.0.0-20241112194109-818c5a804067
+	./scripts/ci/lint.sh
