@@ -31,3 +31,5 @@ The rebuild test changes whitespace in the CLI source five times. It measures th
 Only the three hook binaries omit debug symbols. They compile in a stage without a C compiler. All three were already statically linked. The development environment retains cgo. The Mutago binary has identical bytes in the two images.
 
 The Java experiment broke startup when the JVM required the alternate shared archive. Excluding all optional Python bytecode slowed the Python tests. Running those tests at build time cached the standard library modules they use. The build mounts only the scripts directory for that step.
+
+[Final verification and isolated timings](verification.md) cover the proposed tree. Run `python3 verify-evidence.py` to check the recorded results.
