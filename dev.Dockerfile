@@ -3,7 +3,7 @@ FROM golang:1.26-alpine AS base
 FROM base AS tools
 RUN apk add --no-cache make
 COPY Makefile ./
-RUN make install-tools
+RUN GOFLAGS=-ldflags=-s make install-tools
 
 FROM base
 RUN apk add --no-cache bash curl diffutils gcc git grep make musl-dev \
