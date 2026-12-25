@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ## [Unreleased]
 
+## [v2.10.47] (2026-12-25)
+
 ### Fixed
 - Build with cgo on Linux ARM64. Mutago now saves the original source bytes and permissions without a dependency on `syscall.Dup2`.
 - Run the development checks from a standalone checkout. The dev image includes the CLI and check tools, and `make test` selects this module's packages.
@@ -14,6 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 - Custom `--exec` runs no longer wait indefinitely after `--exec-timeout` when descendants hold stdout or stderr open. On Unix, mutago also kills descendants in the runner's process group (#401).
 
 ### Changed
+- Speed up `statement/remove` by keeping the AST identifier index sorted and using binary search to check covered ranges (#409).
 - Reduce the size of the development image by building the Git hook tools in a separate stage.
 - `./...` no longer mutates nested modules listed in `go.work`; name them as extra targets (`./... ./tools/...`). In a repository with `go.work` but no root `go.mod`, `./...` now exits 3 with no source files, so name each module (#403).
 
@@ -826,7 +829,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ---
 
-[Unreleased]: https://github.com/quality-gates/mutago/compare/v2.10.46...HEAD
+[Unreleased]: https://github.com/quality-gates/mutago/compare/v2.10.47...HEAD
+[v2.10.47]: https://github.com/quality-gates/mutago/compare/v2.10.46...v2.10.47
 [v2.10.46]: https://github.com/quality-gates/mutago/compare/v2.10.45...v2.10.46
 [v2.10.45]: https://github.com/quality-gates/mutago/compare/v2.10.44...v2.10.45
 [v2.10.44]: https://github.com/quality-gates/mutago/compare/v2.10.43...v2.10.44
