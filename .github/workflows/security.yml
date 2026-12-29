@@ -18,10 +18,20 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check workflow security policy
+        run: python3 scripts/check-workflow-security.py all
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
+      - name: Verify selected Go toolchain
+        run: ./scripts/verify-go-version.sh
 
       - uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
         with:
+          # Override the action's stable default so its nested setup-go reads go.mod.
+          go-version-input: ""
+          go-version-file: go.mod
+          check-latest: false
           repo-checkout: false
+      - name: Verify scanner Go toolchain
+        run: ./scripts/verify-go-version.sh

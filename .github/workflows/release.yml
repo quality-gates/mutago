@@ -19,7 +19,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GO_VERSION: "1.26.6"
+  # Release jobs may check out tags whose go.mod predates the patched toolchain.
+  GO_VERSION: "1.26.12"
   TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
@@ -57,6 +58,15 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
+      - name: Verify selected Go toolchain
+        run: |
+          actual="$(GOTOOLCHAIN=local go env GOVERSION)"
+          expected="go$GO_VERSION"
+          if [[ "$actual" != "$expected" ]]; then
+            printf 'selected Go toolchain %s does not match expected %s\n' "$actual" "$expected" >&2
+            exit 1
+          fi
+          printf 'selected Go toolchain %s matches expected %s\n' "$actual" "$expected"
       - run: go test ./...
       - name: Build mutago
         run: go build -o /tmp/mutago ./cmd/mutago
@@ -64,7 +74,12 @@ jobs:
         env:
           MUTAGO_BIN: /tmp/mutago
           MUTAGO_WORKERS: "0"
-        run: ./scripts/check-change.sh --full
+        run: |
+          if [[ -e ./scripts/check-change.sh ]]; then
+            ./scripts/check-change.sh --full
+          else
+            printf 'Skipping mutation quality gate: selected release source predates scripts/check-change.sh\n'
+          fi
 
   build:
     name: Build darwin/${{ matrix.arch }}
@@ -84,6 +99,15 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
+      - name: Verify selected Go toolchain
+        run: |
+          actual="$(GOTOOLCHAIN=local go env GOVERSION)"
+          expected="go$GO_VERSION"
+          if [[ "$actual" != "$expected" ]]; then
+            printf 'selected Go toolchain %s does not match expected %s\n' "$actual" "$expected" >&2
+            exit 1
+          fi
+          printf 'selected Go toolchain %s matches expected %s\n' "$actual" "$expected"
 
       - name: Build reproducible archive
         shell: bash
@@ -162,6 +186,15 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
+      - name: Verify selected Go toolchain
+        run: |
+          actual="$(GOTOOLCHAIN=local go env GOVERSION)"
+          expected="go$GO_VERSION"
+          if [[ "$actual" != "$expected" ]]; then
+            printf 'selected Go toolchain %s does not match expected %s\n' "$actual" "$expected" >&2
+            exit 1
+          fi
+          printf 'selected Go toolchain %s matches expected %s\n' "$actual" "$expected"
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: release-assets

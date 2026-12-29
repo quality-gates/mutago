@@ -1,6 +1,6 @@
 module github.com/quality-gates/mutago/v2
 
-go 1.26.6
+go 1.26.12
 
 require (
 	github.com/fatih/color v1.19.0
