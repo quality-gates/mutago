@@ -89,6 +89,11 @@ def parse_version(value):
     return tuple(map(int, match.groups())) if match else None
 
 
+def step_block(lines, start):
+    end = next((index for index in range(start + 1, len(lines)) if re.match(r"^      - ", lines[index])), len(lines))
+    return lines[start:end]
+
+
 def go(root):
     failures = 0
     module_file = root / "go.mod"
@@ -114,18 +119,67 @@ def go(root):
             fail("go", f"{workflow.relative_to(root)} has no setup-go step")
             failures += 1
             continue
-        for setup_line in setup_lines:
-            block = lines[setup_line + 1 : setup_line + 6]
-            if "go-version-file: go.mod" not in "\n".join(block):
-                fail("go", f"{workflow.relative_to(root)}:{setup_line + 1} does not source the Go version from go.mod")
-                failures += 1
-        verification_lines = [i for i, line in enumerate(lines) if "scripts/verify-go-version.sh" in line]
         if name == "release":
+            release_version = re.search(r'(?m)^  GO_VERSION:\s*"(\d+\.\d+\.\d+)"\s*$', workflow.read_text())
+            if release_version is None:
+                fail("go", f"{workflow.relative_to(root)} does not pin a workflow-owned Go version")
+                failures += 1
+            elif release_version.group(1) != module_version:
+                fail(
+                    "go",
+                    f"{workflow.relative_to(root)} pins Go {release_version.group(1)}, but go.mod selects {module_version}",
+                )
+                failures += 1
             for setup_line in setup_lines:
-                if not any(setup_line < verification_line < setup_line + 8 for verification_line in verification_lines):
-                    fail("go", f"{workflow.relative_to(root)}:{setup_line + 1} is not followed by an explicit toolchain verification")
+                setup = "\n".join(step_block(lines, setup_line))
+                if "go-version: ${{ env.GO_VERSION }}" not in setup:
+                    fail("go", f"{workflow.relative_to(root)}:{setup_line + 1} does not use the workflow-owned Go version")
+                    failures += 1
+                verification_line = next(
+                    (index for index in range(setup_line + 1, len(lines)) if re.match(r"^      - name:", lines[index])),
+                    None,
+                )
+                if verification_line is None:
+                    fail("go", f"{workflow.relative_to(root)}:{setup_line + 1} is not followed by verification")
+                    failures += 1
+                    continue
+                verification = "\n".join(step_block(lines, verification_line))
+                if "GOTOOLCHAIN=local go env GOVERSION" not in verification or "go$GO_VERSION" not in verification:
+                    fail("go", f"{workflow.relative_to(root)}:{verification_line + 1} does not intrinsically verify Go exactly")
+                    failures += 1
+            if "scripts/verify-go-version.sh" in workflow.read_text():
+                fail("go", f"{workflow.relative_to(root)} depends on a verifier from the selected release source")
+                failures += 1
+
+            gate_line = next(
+                (index for index, line in enumerate(lines) if "./scripts/check-change.sh --full" in line),
+                None,
+            )
+            if gate_line is None:
+                fail("go", f"{workflow.relative_to(root)} has no full mutation-gate invocation")
+                failures += 1
+            else:
+                gate_step = lines[
+                    max(
+                        index
+                        for index in range(gate_line + 1)
+                        if re.match(r"^      - ", lines[index])
+                    ) : next(
+                        (index for index in range(gate_line + 1, len(lines)) if re.match(r"^      - ", lines[index])),
+                        len(lines),
+                    )
+                ]
+                gate = "\n".join(gate_step)
+                if "[[ -e ./scripts/check-change.sh ]]" not in gate or "predates scripts/check-change.sh" not in gate:
+                    fail("go", f"{workflow.relative_to(root)} does not explicitly handle release sources without the mutation gate")
                     failures += 1
         else:
+            for setup_line in setup_lines:
+                block = "\n".join(step_block(lines, setup_line))
+                if "go-version-file: go.mod" not in block:
+                    fail("go", f"{workflow.relative_to(root)}:{setup_line + 1} does not source the Go version from go.mod")
+                    failures += 1
+            verification_lines = [i for i, line in enumerate(lines) if "scripts/verify-go-version.sh" in line]
             action_line = next((i for i, line in enumerate(lines) if "uses: golang/govulncheck-action@" in line), None)
             if action_line is None:
                 fail("go", f"{workflow.relative_to(root)} has no pinned govulncheck action")
@@ -147,16 +201,51 @@ def go(root):
                 failures += 1
 
     if failures == 0:
-        print(f"PASS go: go.mod, security, and release select and verify Go {module_version} from one source")
+        print(f"PASS go: go.mod, security, and release consistently select and verify Go {module_version}")
+    return failures
+
+
+def historical_release(root, historical_root):
+    failures = go(root)
+    module_file = historical_root / "go.mod"
+    module_match = re.search(r"(?m)^go\s+(\d+\.\d+\.\d+)\s*$", module_file.read_text() if module_file.is_file() else "")
+    if module_match is None:
+        fail("historical-release", f"{module_file} has no exact Go patch version")
+        return failures + 1
+
+    historical_version = parse_version(module_match.group(1))
+    if historical_version is None or historical_version >= MINIMUM_GO:
+        fail("historical-release", f"{module_file} does not represent a pre-1.26.12 release")
+        failures += 1
+
+    missing_helpers = [
+        path
+        for path in ("scripts/verify-go-version.sh", "scripts/check-change.sh")
+        if not (historical_root / path).is_file()
+    ]
+    if len(missing_helpers) != 2:
+        fail("historical-release", f"{historical_root} does not represent the helper-free v2.9.5 shape")
+        failures += 1
+
+    if failures == 0:
+        print(
+            "PASS historical-release: workflow-owned Go 1.26.12 verification "
+            f"supports helper-free source Go {module_match.group(1)}"
+        )
     return failures
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("control", choices=("all", "docs", "go"))
+    parser.add_argument("control", choices=("all", "docs", "go", "historical-release"))
     parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--historical-root", type=Path)
     args = parser.parse_args()
     root = args.root.resolve()
+    if args.control == "historical-release":
+        if args.historical_root is None:
+            parser.error("--historical-root is required for historical-release")
+        return 1 if historical_release(root, args.historical_root.resolve()) else 0
     checks = {"docs": docs, "go": go}
     controls = checks if args.control == "all" else (args.control,)
     return 1 if sum(checks[name](root) for name in controls) else 0
