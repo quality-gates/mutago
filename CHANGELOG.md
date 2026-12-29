@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ## [Unreleased]
 
+### Fixed
+- Hash-lock documentation dependencies and stop persisting deployment credentials; run module, vulnerability, and release builds on the same patched Go 1.26.12 toolchain.
+
 ## [v2.10.47] (2026-12-25)
 
 ### Fixed
