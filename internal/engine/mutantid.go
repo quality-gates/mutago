@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"go/ast"
@@ -43,11 +44,52 @@ func identityText(fset *token.FileSet, mutation mutago.PositionedMutation, origi
 	if err != nil {
 		return "", "", false
 	}
-	mutated, err := edit.materialize(original)
-	if err != nil {
-		return "", "", false
+	return edit.key(), formatChangedLines(editChangedLines(original, edit)), true
+}
+
+// editChangedLines returns the removed and added lines of edit in original,
+// computed only over the lines the edit touches. Lines before the line
+// holding edit.start and after the line holding edit.end are byte-identical
+// in the materialized file, so whole-file diffing (changedLines over
+// materialize(original)) trims those lines; restricting both sides to the
+// affected lines (including the terminating newline, so an empty affected
+// line is preserved as one empty line) yields the same sequences without
+// copying or splitting the whole file per edit. When one side's lines are a
+// prefix of the other's, prefix trimming in the whole-file diff can cross
+// the region boundary, so those edits fall back to the whole-file diff.
+func editChangedLines(original []byte, edit mutationEdit) (removed, added []string) {
+	lineStart := bytes.LastIndexByte(original[:edit.start], '\n') + 1
+	lineEnd := len(original)
+	if rel := bytes.IndexByte(original[edit.end:], '\n'); rel >= 0 {
+		lineEnd = edit.end + rel + 1
 	}
-	return edit.key(), formatChangedLines(changedLines(original, mutated)), true
+	before := original[lineStart:lineEnd]
+	after := make([]byte, 0, lineEnd-lineStart-(edit.end-edit.start)+len(edit.replacement))
+	after = append(after, original[lineStart:edit.start]...)
+	after = append(after, edit.replacement...)
+	after = append(after, original[edit.end:lineEnd]...)
+	beforeLines := splitDiffLines(before)
+	afterLines := splitDiffLines(after)
+	if isLinePrefix(beforeLines, afterLines) || isLinePrefix(afterLines, beforeLines) {
+		mutated := make([]byte, 0, len(original)-(edit.end-edit.start)+len(edit.replacement))
+		mutated = append(mutated, original[:edit.start]...)
+		mutated = append(mutated, edit.replacement...)
+		mutated = append(mutated, original[edit.end:]...)
+		return changedLines(original, mutated)
+	}
+	return changedLines(before, after)
+}
+
+func isLinePrefix(prefix, lines []string) bool {
+	if len(prefix) > len(lines) {
+		return false
+	}
+	for i, line := range prefix {
+		if lines[i] != line {
+			return false
+		}
+	}
+	return true
 }
 
 // key identifies one edit within one file.
