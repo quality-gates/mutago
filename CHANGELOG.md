@@ -9,6 +9,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 ### Fixed
 - Hash-lock documentation dependencies and stop persisting deployment credentials; run module, vulnerability, and release builds on the same patched Go 1.26.12 toolchain.
 
+### Changed
+- Speed up mutant generation: resolve each file's repository-relative path once per run instead of evaluating symlinks for every mutant, and compute stable mutant IDs from only the lines an edit touches instead of copying and diffing the whole file per edit. Mutant IDs and checksums are unchanged.
+
 ## [v2.10.47] (2026-12-25)
 
 ### Fixed

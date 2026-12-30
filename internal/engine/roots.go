@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/quality-gates/mutago/v2/internal/baseline"
 )
@@ -21,11 +22,25 @@ type sourceRoots struct {
 	// repo is the git work tree root with symlinks evaluated, or "" outside a
 	// git repository.
 	repo string
+	// pathCache memoizes RepoPath per file: it is called once per mutant,
+	// and EvalSymlinks costs a stat per path component every time.
+	pathCache *repoPathCache
+}
+
+// repoPathCache memoizes RepoPath results for one run. It is held by
+// pointer so copies of sourceRoots share it.
+type repoPathCache struct {
+	mu sync.Mutex
+	m  map[string]string
+}
+
+func newRepoPathCache() *repoPathCache {
+	return &repoPathCache{m: make(map[string]string)}
 }
 
 // resolveSourceRoots finds both roots once per run.
 func resolveSourceRoots(goDir string) sourceRoots {
-	return sourceRoots{module: detectModuleRoot(goDir), repo: detectRepoRoot()}
+	return sourceRoots{module: detectModuleRoot(goDir), repo: detectRepoRoot(), pathCache: newRepoPathCache()}
 }
 
 // detectRepoRoot returns the root of the git repository containing the working
@@ -54,6 +69,20 @@ func (r sourceRoots) ModulePath(file string) string {
 // with symlinks evaluated on file. Outside a git repository, or for a file
 // outside the repository, it falls back to ModulePath.
 func (r sourceRoots) RepoPath(file string) string {
+	if r.pathCache != nil {
+		r.pathCache.mu.Lock()
+		defer r.pathCache.mu.Unlock()
+		if cached, ok := r.pathCache.m[file]; ok {
+			return cached
+		}
+		resolved := r.resolveRepoPath(file)
+		r.pathCache.m[file] = resolved
+		return resolved
+	}
+	return r.resolveRepoPath(file)
+}
+
+func (r sourceRoots) resolveRepoPath(file string) string {
 	if r.repo == "" {
 		return r.ModulePath(file)
 	}
