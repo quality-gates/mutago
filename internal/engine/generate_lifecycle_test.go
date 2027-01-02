@@ -2,6 +2,8 @@ package engine
 
 import (
 	"bytes"
+	"go/ast"
+	"go/types"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
@@ -9,7 +11,28 @@ import (
 	"github.com/quality-gates/mutago/v2"
 	"github.com/quality-gates/mutago/v2/internal/baseline"
 	"github.com/quality-gates/mutago/v2/internal/models"
+	"github.com/quality-gates/mutago/v2/mutator"
 )
+
+func TestGenerateDiscoversStableIDsOnlyWhenSelectingOne(t *testing.T) {
+	opts := models.NewOptions()
+	run := &mutationRun{opts: opts, exec: execConfig{mode: modeGenerate}}
+	fc := &fileContext{src: ast.NewIdent("x"), absFile: "pkg.go"}
+	walks := 0
+	m := mutatorItem{Name: "test", Mutator: func(_ *types.Package, _ *types.Info, _ ast.Node) []mutator.Mutation {
+		walks++
+		return nil
+	}}
+	prepareMutantIdentities(run, fc, m)
+	if walks != 0 {
+		t.Fatal("generate-only run discovered unused stable IDs")
+	}
+	opts.Exec.RunMutantID = "selected"
+	prepareMutantIdentities(run, fc, m)
+	if walks == 0 {
+		t.Fatal("selecting a stable ID must discover IDs even in generate mode")
+	}
+}
 
 func TestGenerateRemembersFailureAfterSuccessfulWrite(t *testing.T) {
 	var output, errors bytes.Buffer

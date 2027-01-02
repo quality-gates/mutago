@@ -103,6 +103,20 @@ func TestMutationEditMaterializesChangedNode(t *testing.T) {
 	}
 }
 
+func TestReindentReplacementPreservesVerbatimLines(t *testing.T) {
+	source := []byte("  if b {")
+	for _, tc := range []struct{ printed, want string }{
+		{"{\n\tx++\n\n}\n", "{\n  \tx++\n\n  }\n"},
+		{"{\n/* three\nfour */\n}", "{\n  /* three\nfour */\n  }"},
+		{"{\n\ts := `one\ntwo`\n\t/* three\nfour */\n\t_ = s\n}", "{\n  \ts := `one\ntwo`\n  \t/* three\nfour */\n  \t_ = s\n  }"},
+		{"{\n\t_ = \"/*\"\n}", "{\n  \t_ = \"/*\"\n  }"},
+	} {
+		if got := string(reindentReplacement(source, len(source)-1, []byte(tc.printed))); got != tc.want {
+			t.Errorf("reindent %q: got %q, want %q", tc.printed, got, tc.want)
+		}
+	}
+}
+
 func TestMutationEditPreservesRawStringContent(t *testing.T) {
 	source := []byte("package sample\n\nfunc f() string {\n\tif true {\n\t\ts := `line1\nline2`\n\t\treturn s\n\t}\n\treturn \"\"\n}\n")
 	fset := token.NewFileSet()

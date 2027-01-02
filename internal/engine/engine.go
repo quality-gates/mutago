@@ -656,11 +656,10 @@ func applyMutator(r *mutationRun, m mutatorItem, fc *fileContext, node ast.Node,
 	console.Debug(r.opts, "Mutator %s", m.Name)
 
 	prepareMutantIdentities(r, fc, m)
-	mutatorAnnotated := annotation.DecoratorFilter(m.Mutator, m.Name, fc.filters...)
-	_ = mutago.VisitMutations(r.ctx, fc.pkg, fc.info, node, mutatorAnnotated, func(mutation mutago.PositionedMutation) error {
+	m.Mutator = annotation.DecoratorFilter(m.Mutator, m.Name, fc.filters...)
+	visitEdits(r.ctx, fc.pkg, fc.info, node, fc.fset, fc.originalSource, m, func(mutation capturedMutation) {
 		recordOneMutation(r, m, fc, mutation, mutationID)
 		mutationID++
-		return nil
 	})
 	return mutationID
 }
@@ -672,8 +671,8 @@ type preparedMutation struct {
 	relFile   string
 }
 
-func recordOneMutation(r *mutationRun, m mutatorItem, fc *fileContext, mutation mutago.PositionedMutation, mutationID int) {
-	prepared, ok := prepareScopedMutation(r, m, fc, mutation, fc.originalSource)
+func recordOneMutation(r *mutationRun, m mutatorItem, fc *fileContext, mutation capturedMutation, mutationID int) {
+	prepared, ok := prepareScopedMutation(r, m, fc, mutation)
 	if !ok {
 		return
 	}
@@ -684,10 +683,10 @@ func recordOneMutation(r *mutationRun, m mutatorItem, fc *fileContext, mutation 
 	if r.opts.Exec.RunMutantID != "" && r.runMutantIDFound != nil {
 		r.runMutantIDFound.Store(true)
 	}
-	r.sink.admit(fc, mutation, mutationID, prepared)
+	r.sink.admit(fc, mutation.PositionedMutation, mutationID, prepared)
 }
 
-func prepareScopedMutation(r *mutationRun, m mutatorItem, fc *fileContext, mutation mutago.PositionedMutation, originalSourceCode []byte) (preparedMutation, bool) {
+func prepareScopedMutation(r *mutationRun, m mutatorItem, fc *fileContext, mutation capturedMutation) (preparedMutation, bool) {
 	physical := fc.fset.PositionFor(mutation.Position, false)
 	adjusted := fc.fset.PositionFor(mutation.Position, true)
 	mutant := models.Mutant{}
@@ -699,13 +698,13 @@ func prepareScopedMutation(r *mutationRun, m mutatorItem, fc *fileContext, mutat
 	mutant.Mutator.OriginalFilePath = fc.sourceFile
 	mutant.Mutator.OriginalStartLine = int64(adjusted.Line)
 
-	edit, err := captureMutationEdit(fc.fset, mutation.Node, mutation.Start, mutation.End, originalSourceCode)
-	if err != nil {
-		recordCaptureFailure(r, mutant, err)
+	if mutation.err != nil {
+		recordCaptureFailure(r, mutant, mutation.err)
 		return preparedMutation{}, false
 	}
 	relFile := r.roots.ModulePath(fc.absFile)
-	checksum := stableMutationEditKey(relFile, originalSourceCode, edit)
+	edit := mutation.edit
+	checksum := stableMutationEditKey(relFile, fc.originalSource, edit)
 	mutant.Checksum = checksum
 	id, err := discoveredMutantID(r, fc, m, edit)
 	if err != nil {
@@ -727,10 +726,9 @@ func prepareScopedMutation(r *mutationRun, m mutatorItem, fc *fileContext, mutat
 	}, true
 }
 
-// needsMutantIDs reports whether discovery must assign stable IDs.
-// A dry run needs them only to select --run-mutant-id.
+// Only execution results and --run-mutant-id use the stable ID.
 func needsMutantIDs(r *mutationRun) bool {
-	return r.exec.mode.materializes() || r.opts.Exec.RunMutantID != ""
+	return r.exec.mode.executes() || r.opts.Exec.RunMutantID != ""
 }
 
 // prepareMutantIdentities assigns IDs to every edit of mutator m in the file.
@@ -1482,7 +1480,8 @@ func captureMutationEdit(fset *token.FileSet, node ast.Node, startPos, endPos to
 // A line that starts inside a raw string or a block comment keeps its text,
 // because that text is literal content rather than code indentation.
 func reindentReplacement(original []byte, start int, printed []byte) []byte {
-	if !bytes.Contains(printed, []byte{'\n'}) {
+	first := bytes.IndexByte(printed, '\n')
+	if first < 0 {
 		return printed
 	}
 	indent := lineIndent(original, start)
@@ -1490,24 +1489,20 @@ func reindentReplacement(original []byte, start int, printed []byte) []byte {
 		return printed
 	}
 	verbatim := verbatimRanges(printed)
-	lines := bytes.Split(printed, []byte{'\n'})
-	// Line starts are offsets in printed, so record them before any line
-	// grows by the indent.
-	lineStarts := make([]int, len(lines))
-	lineStart := 0
-	for i, line := range lines {
-		lineStarts[i] = lineStart
-		lineStart += len(line) + 1
-	}
-	for i := 1; i < len(lines); i++ {
-		if len(lines[i]) == 0 || inRanges(verbatim, lineStarts[i]) {
-			continue
+	offset := first + 1
+	out := make([]byte, offset, len(printed))
+	copy(out, printed[:offset])
+	for line := range bytes.Lines(printed[offset:]) {
+		for len(verbatim) > 0 && verbatim[0].end <= offset {
+			verbatim = verbatim[1:]
 		}
-		line := make([]byte, 0, len(indent)+len(lines[i]))
-		line = append(line, indent...)
-		lines[i] = append(line, lines[i]...)
+		if line[0] != '\n' && (len(verbatim) == 0 || offset <= verbatim[0].start) {
+			out = append(out, indent...)
+		}
+		out = append(out, line...)
+		offset += len(line)
 	}
-	return bytes.Join(lines, []byte{'\n'})
+	return out
 }
 
 // lineIndent returns the leading tabs and spaces of the line that holds
@@ -1530,6 +1525,9 @@ type byteRange struct {
 // comments in printed. The text inside those tokens is content, not code, so
 // reindentation must not touch a line that starts inside one of them.
 func verbatimRanges(printed []byte) []byteRange {
+	if bytes.IndexByte(printed, '`') < 0 && !bytes.Contains(printed, []byte("/*")) {
+		return nil
+	}
 	fset := token.NewFileSet()
 	file := fset.AddFile("replacement.go", -1, len(printed))
 	var scan scanner.Scanner
@@ -1553,15 +1551,6 @@ func isVerbatim(tok token.Token, lit string) bool {
 		return strings.HasPrefix(lit, "`")
 	}
 	return tok == token.COMMENT && strings.HasPrefix(lit, "/*")
-}
-
-func inRanges(ranges []byteRange, offset int) bool {
-	for _, r := range ranges {
-		if r.start < offset && offset < r.end {
-			return true
-		}
-	}
-	return false
 }
 
 func (e mutationEdit) materialize(original []byte) ([]byte, error) {
