@@ -9,9 +9,11 @@ package baseline
 
 import (
 	"crypto/md5"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -103,12 +105,27 @@ func MutantIDAt(relFile, mutatorName, diff string, occurrence int) string {
 			added.WriteByte('\n')
 		}
 	}
-	key := relFile + "\x00" + mutatorName + "\x00" + removed.String() + "\x00" + added.String()
+	h := StartMutantID(relFile, mutatorName)
+	h.Write([]byte(removed.String()))
+	h.Write([]byte{0})
+	h.Write([]byte(added.String()))
+	return FinishMutantID(h, occurrence)
+}
+
+// StartMutantID starts the baseline key. Append removed lines, a zero byte,
+// then added lines. Each line includes its newline but not its diff marker.
+func StartMutantID(relFile, mutatorName string) hash.Cloner {
+	h := md5.New().(hash.Cloner)
+	h.Write([]byte(relFile + "\x00" + mutatorName + "\x00"))
+	return h
+}
+
+// FinishMutantID appends the occurrence only for repeated changes.
+func FinishMutantID(h hash.Hash, occurrence int) string {
 	if occurrence > 0 {
-		key += "\x00" + strconv.Itoa(occurrence)
+		h.Write(strconv.AppendInt([]byte{0}, int64(occurrence), 10))
 	}
-	h := md5.Sum([]byte(key))
-	return fmt.Sprintf("%x", h)
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 // Load reads the baseline file.

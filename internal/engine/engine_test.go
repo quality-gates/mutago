@@ -248,21 +248,22 @@ func TestMutationEditPreservesIndentForNestedIf(t *testing.T) {
 
 func TestStableMutationEditKeyIsPositionAware(t *testing.T) {
 	source := []byte("package sample\n\nfunc a() int { return 0 }\n\nfunc b() int { return 0 }\n")
-	editA := mutationEdit{start: 32, end: 33, replacement: []byte("1")}
-	editB := mutationEdit{start: 61, end: 62, replacement: []byte("1")}
+	editA := capturedMutation{edit: mutationEdit{start: 32, end: 33, replacement: []byte("1")}}
+	editB := capturedMutation{edit: mutationEdit{start: 61, end: 62, replacement: []byte("1")}}
 
-	keyA := stableMutationEditKey("sample.go", source, editA)
-	keyB := stableMutationEditKey("sample.go", source, editB)
+	keyA := editA.checksum("sample.go", source)
+	keyB := editB.checksum("sample.go", source)
 	if keyA == keyB {
 		t.Fatal("expected identical text at different offsets to produce different dedup keys")
 	}
-	if again := stableMutationEditKey("sample.go", source, editA); again != keyA {
+	if again := editA.checksum("sample.go", source); again != keyA {
 		t.Fatal("expected the same edit to produce the same dedup key")
 	}
-	if keyA != stableMutationEditKey("sample.go", source, mutationEdit{start: 32, end: 33, replacement: []byte("1")}) {
+	same := capturedMutation{edit: mutationEdit{start: 32, end: 33, replacement: []byte("1")}}
+	if keyA != same.checksum("sample.go", source) {
 		t.Fatal("expected an equal edit at the same offset to produce an equal dedup key")
 	}
-	if keyA == stableMutationEditKey("other.go", source, editA) {
+	if keyA == editA.checksum("other.go", source) {
 		t.Fatal("expected the same edit in a different file to produce a different dedup key")
 	}
 	if len(keyA) != 32 {

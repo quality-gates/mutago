@@ -1,10 +1,22 @@
 package engine
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
 )
+
+func formatChangedLines(removed, added []string) string {
+	var b strings.Builder
+	for _, line := range removed {
+		fmt.Fprintf(&b, "-%s\n", line)
+	}
+	for _, line := range added {
+		fmt.Fprintf(&b, "+%s\n", line)
+	}
+	return b.String()
+}
 
 func TestChangedLinesMatchesLegacy(t *testing.T) {
 	check := func(before, after string) {
@@ -51,6 +63,74 @@ func TestChangedLinesMatchesLegacy(t *testing.T) {
 	left := strings.Repeat("    x++\n", 80)
 	right := strings.Repeat("\tx++\n", 80)
 	check("head\n"+left+"a\n\nb\n"+left+"tail", "head\n"+right+"b\n\na\n"+right+"tail")
+
+	both := func(before, after string) {
+		t.Helper()
+		check(before, after)
+		check(after, before)
+	}
+	both(reorderedLines(1024, 1024))
+	x, y := strings.Repeat("x\n", 129), strings.Repeat("y\n", 192)
+	both(x+y, y+x+"x\n")
+	// Unequal runs can still be paired from their ends. Intervening
+	// unmatched lines must not change the deletion-first tie break.
+	z := strings.Repeat("z\n", 640)
+	both(x+"removed\n"+x+y+z, z+"added\n"+y+x)
+	both(x+y+z+x, y+x+z+"added\n")
+
+	for _, tc := range []struct{ n, distinct int }{
+		{63, 11}, {64, 11}, {65, 11}, {127, 11}, {128, 11}, {129, 11},
+		{513, 11}, {1024, 800},
+	} {
+		var before, after strings.Builder
+		for i := range tc.n {
+			fmt.Fprintf(&before, "%d\n", i%tc.distinct)
+			if i%7 == 0 {
+				before.WriteString("removed\n")
+			}
+			// The stride is coprime to each size, so every shared line
+			// stays in the projection at the word boundaries.
+			fmt.Fprintf(&after, "%d\n", (37*i+5)%tc.n%tc.distinct)
+			if i%13 == 0 {
+				after.WriteString("added\n")
+			}
+		}
+		both("left\n"+before.String()+"end", "right\n"+after.String()+"other")
+	}
+}
+
+func reorderedLines(n, distinct int) (string, string) {
+	lines := make([]string, n)
+	for i := range lines {
+		lines[i] = fmt.Sprintf("line %d\n", i%distinct)
+	}
+	before := strings.Join(lines, "")
+	slices.Reverse(lines)
+	return before, strings.Join(lines, "")
+}
+
+func BenchmarkChangedLinesReorder(b *testing.B) {
+	for _, n := range []int{1024, 2048, 4096} {
+		run := func(name, before, after string) {
+			b.Run(fmt.Sprintf("%s/%d", name, n), func(b *testing.B) {
+				left, right := []byte(before), []byte(after)
+				b.ReportAllocs()
+				for b.Loop() {
+					changedLines(left, right)
+				}
+			})
+		}
+		before, after := reorderedLines(n, n)
+		run("unique", before, after)
+		before, after = reorderedLines(n, 8)
+		run("repeated", before, after)
+		x, y := strings.Repeat("x\n", n/2), strings.Repeat("y\n", n/2)
+		run("runs", x+y, y+x)
+		mixed := strings.Repeat("    a\n\tb\n    c\n\td\n", n/4)
+		printed := strings.Repeat("\ta\n\tb\n\tc\n\td\n", n/4)
+		run("mixed", mixed, printed)
+		run("mixed-one-skip", mixed, strings.Replace(printed, "\tb\n", "\td\n", 1))
+	}
 }
 
 // legacyChangedLines keeps the pre-projection suffix table and traceback

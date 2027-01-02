@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ## [Unreleased]
 
+### Changed
+- Store only the changed part of each statement removal, hash shared prefixes once, and speed up comparisons of reordered lines. Saved mutant IDs, blacklist checksums, and generated source stay the same.
+
 ## [v2.10.48] (2027-01-02)
 
 ### Fixed

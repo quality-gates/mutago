@@ -12,6 +12,7 @@ import (
 	"go/scanner"
 	"go/token"
 	"go/types"
+	"hash"
 	"io"
 	"math"
 	"os"
@@ -176,7 +177,7 @@ type fileContext struct {
 	originalSource []byte
 	// identities maps mutator name to the stable IDs of its edits in this
 	// file, keyed by mutationEdit.key. See mutantIdentities.
-	identities  map[string]map[string]string
+	identities  map[string]map[editKey]string
 	clauseHeads clauseHeads
 }
 
@@ -704,7 +705,7 @@ func prepareScopedMutation(r *mutationRun, m mutatorItem, fc *fileContext, mutat
 	}
 	relFile := r.roots.ModulePath(fc.absFile)
 	edit := mutation.edit
-	checksum := stableMutationEditKey(relFile, fc.originalSource, edit)
+	checksum := mutation.checksum(relFile, fc.originalSource)
 	mutant.Checksum = checksum
 	id, err := discoveredMutantID(r, fc, m, edit)
 	if err != nil {
@@ -742,7 +743,7 @@ func prepareMutantIdentities(r *mutationRun, fc *fileContext, m mutatorItem) {
 		return
 	}
 	if fc.identities == nil {
-		fc.identities = make(map[string]map[string]string)
+		fc.identities = make(map[string]map[editKey]string)
 	}
 	relFile := r.roots.ModulePath(fc.absFile)
 	fc.identities[m.Name] = mutantIdentities(fc.pkg, fc.info, fc.fset, fc.src, fc.originalSource, relFile, m.Name, m.Mutator)
@@ -1456,6 +1457,17 @@ type mutationEdit struct {
 	start       int
 	end         int
 	replacement []byte
+	layout      *blockLayout
+	span        byteRange // Bytes replaced within layout's print.
+	slot        int       // One-based statement index, or zero for a whole-node edit.
+}
+
+func (e mutationEdit) surroundingText() (before, after []byte) {
+	if e.layout == nil {
+		return nil, nil
+	}
+	base := e.layout.base.replacement
+	return base[:e.span.start], base[e.span.end:]
 }
 
 func captureMutationEdit(fset *token.FileSet, node ast.Node, startPos, endPos token.Pos, original []byte) (mutationEdit, error) {
@@ -1557,25 +1569,49 @@ func (e mutationEdit) materialize(original []byte) ([]byte, error) {
 	if e.start < 0 || e.end < e.start || e.end > len(original) {
 		return nil, fmt.Errorf("invalid mutation range %d:%d for %d-byte source", e.start, e.end, len(original))
 	}
-	mutated := make([]byte, 0, len(original)-(e.end-e.start)+len(e.replacement))
-	mutated = append(mutated, original[:e.start]...)
-	mutated = append(mutated, e.replacement...)
-	mutated = append(mutated, original[e.end:]...)
-	return mutated, nil
+	return e.splice(original[:e.start], original[e.end:]), nil
 }
 
-// stableMutationEditKey hashes the file identity, the edit's byte offsets, the
+func (e mutationEdit) splice(left, right []byte) []byte {
+	before, after := e.surroundingText()
+	out := make([]byte, 0, len(left)+len(before)+len(e.replacement)+len(after)+len(right))
+	out = append(out, left...)
+	out = append(out, before...)
+	out = append(out, e.replacement...)
+	out = append(out, after...)
+	return append(out, right...)
+}
+
+// checksum hashes the file identity, the edit's byte offsets, the
 // original text and the replacement, so two mutants are deduplicated only when
 // they produce byte-identical edits at the same location in the same file
 // (#103). Keys are 32-char MD5 hex strings to stay compatible with the
 // --blacklist file format.
-func stableMutationEditKey(file string, original []byte, edit mutationEdit) string {
-	h := md5.New()
+func (m capturedMutation) checksum(file string, original []byte) string {
+	edit := m.edit
+	before, after := edit.surroundingText()
+	p := m.checksumPrefix
+	var h hash.Hash
+	if edit.layout == nil || p == nil {
+		h = checksumStart(file, original, edit)
+		h.Write(before)
+	} else {
+		if p.state == nil || p.offset > len(before) {
+			*p = prefixHash{state: checksumStart(file, original, edit)}
+		}
+		h = p.branch(before)
+	}
+	h.Write(edit.replacement)
+	h.Write(after)
+	return fmt.Sprintf("%x", h.Sum(nil))
+}
+
+func checksumStart(file string, original []byte, edit mutationEdit) hash.Cloner {
+	h := md5.New().(hash.Cloner)
 	fmt.Fprintf(h, "%s\x00%d\x00", file, edit.start)
 	h.Write(original[edit.start:edit.end])
 	h.Write([]byte{0})
-	h.Write(edit.replacement)
-	return fmt.Sprintf("%x", h.Sum(nil))
+	return h
 }
 
 func shiftedLineCovered(profile *coverage.Profile, shifted bool, relFile string, line int) bool {
