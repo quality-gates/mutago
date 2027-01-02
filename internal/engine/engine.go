@@ -1459,7 +1459,7 @@ type mutationEdit struct {
 	replacement []byte
 	layout      *blockLayout
 	span        byteRange // Bytes replaced within layout's print.
-	slot        int       // One-based statement index, or zero for a whole-node edit.
+	slot        int       // One-based printed row, or zero for a whole-node edit.
 }
 
 func (e mutationEdit) surroundingText() (before, after []byte) {

@@ -23,6 +23,14 @@ func reorderedMatches(left, right []string, distinct int) deletionTest {
 	if pairs := sparsePairs(positions, right, budget); pairs != nil {
 		return sparseMatches(pairs)
 	}
+	// For dense matches, one packed column costs a word per 64 lines.
+	// Keep trying linear rows while they cost less than the full table.
+	passes := min(len(left), len(right)) / 64
+	if passes > search {
+		if test := nearMatches(left, right, passes); test != nil {
+			return test
+		}
+	}
 	return packedMatches(positions, right, len(left), words)
 }
 

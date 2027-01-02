@@ -70,6 +70,16 @@ func TestChangedLinesMatchesLegacy(t *testing.T) {
 		check(after, before)
 	}
 	both(reorderedLines(1024, 1024))
+	original := strings.Repeat("a\nb\nc\nd\n", 257)
+	rotated := strings.Repeat("c\nd\na\nb\n", 257)
+	both(original, rotated)
+	both(original, rotated+"a\n")
+	// A near rotation can lose more than log2(n) matches yet need
+	// far fewer rows than a packed table. Exercise both directions.
+	pattern := strings.Repeat("a\nb\n", 640)
+	moved := strings.Repeat("z\n", 17)
+	both(moved+pattern, pattern+moved)
+	both(moved+pattern+"a\n", pattern+moved)
 	x, y := strings.Repeat("x\n", 129), strings.Repeat("y\n", 192)
 	both(x+y, y+x+"x\n")
 	// Unequal runs can still be paired from their ends. Intervening
@@ -109,8 +119,25 @@ func reorderedLines(n, distinct int) (string, string) {
 	return before, strings.Join(lines, "")
 }
 
+func BenchmarkChangedLinesNearReorder(b *testing.B) {
+	for _, n := range []int{3200, 12800, 100000} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			left := []byte(strings.Repeat("a\nb\nc\nd\n", n/4))
+			right := []byte(strings.Repeat("c\nd\na\nb\n", n/4))
+			want := []string{"a", "b"}
+			b.ReportAllocs()
+			for b.Loop() {
+				removed, added := changedLines(left, right)
+				if !slices.Equal(removed, want) || !slices.Equal(added, want) {
+					b.Fatal("expected deletion of a, b followed by insertion of a, b")
+				}
+			}
+		})
+	}
+}
+
 func BenchmarkChangedLinesReorder(b *testing.B) {
-	for _, n := range []int{1024, 2048, 4096} {
+	for _, n := range []int{1024, 2048, 3200, 4096, 12800} {
 		run := func(name, before, after string) {
 			b.Run(fmt.Sprintf("%s/%d", name, n), func(b *testing.B) {
 				left, right := []byte(before), []byte(after)
@@ -124,6 +151,9 @@ func BenchmarkChangedLinesReorder(b *testing.B) {
 		run("unique", before, after)
 		before, after = reorderedLines(n, 8)
 		run("repeated", before, after)
+		pattern := strings.Repeat("a\nb\n", n/2)
+		moved := strings.Repeat("z\n", 17)
+		run("moved", moved+pattern, pattern+moved)
 		x, y := strings.Repeat("x\n", n/2), strings.Repeat("y\n", n/2)
 		run("runs", x+y, y+x)
 		mixed := strings.Repeat("    a\n\tb\n    c\n\td\n", n/4)

@@ -19,8 +19,8 @@ type capturedMutation struct {
 	checksumPrefix *prefixHash
 }
 
-// Both discovery walks must print the same edit. VisitMutations applies and
-// resets all changes for one node before it asks for the next node's changes.
+// VisitMutations applies and resets all changes for one node before
+// it asks for the next node's changes.
 func visitEdits(ctx context.Context, pkg *types.Package, info *types.Info, node ast.Node, fs *token.FileSet, src []byte, m mutatorItem, visit func(capturedMutation)) {
 	var layout *blockLayout
 	var checksum prefixHash
@@ -30,22 +30,14 @@ func visitEdits(ctx context.Context, pkg *types.Package, info *types.Info, node 
 			changes := m.Mutator(pkg, info, node)
 			layout = nil
 			checksum = prefixHash{}
-			// A position filter may leave just one of the block's edits.
 			if len(changes) > 0 {
-				layout = printBlockLayout(fs, node, src)
+				layout = printBlockLayout(fs, node, src, len(changes) == 1)
 			}
 			return changes
 		}
 	}
 	_ = mutago.VisitMutations(ctx, pkg, info, node, mutate, func(change mutago.PositionedMutation) error {
-		edit, ok := layout.replace(fs, change.Position)
-		var err error
-		if !ok {
-			edit, err = captureMutationEdit(fs, change.Node, change.Start, change.End, src)
-			if layout != nil && err == nil {
-				edit = layout.compact(edit)
-			}
-		}
+		edit, err := layout.capture(fs, change, src)
 		visit(capturedMutation{change, edit, err, &checksum})
 		return nil
 	})
@@ -55,11 +47,30 @@ type blockLayout struct {
 	block     *ast.BlockStmt
 	base      mutationEdit
 	firstLine int
-	lines     []byteRange
+	lines     []blockRow
 	unchanged bool
+	canBlank  bool
+	single    bool
 }
 
-func printBlockLayout(fs *token.FileSet, node ast.Node, src []byte) *blockLayout {
+func (l *blockLayout) capture(fs *token.FileSet, change mutago.PositionedMutation, src []byte) (mutationEdit, error) {
+	row, ok := l.replace(fs, change.Position)
+	if ok && !l.single {
+		return row, nil
+	}
+	whole, err := captureMutationEdit(fs, change.Node, change.Start, change.End, src)
+	if err != nil || l == nil {
+		return whole, err
+	}
+	// A filter can leave one edit. The original printer used the whole
+	// node then. Reuse the unfiltered row key only for identical bytes.
+	if ok && bytes.Equal(whole.replacement, row.splice(nil, nil)) {
+		return row, nil
+	}
+	return l.compact(whole), nil
+}
+
+func printBlockLayout(fs *token.FileSet, node ast.Node, src []byte, single bool) *blockLayout {
 	block, ok := node.(*ast.BlockStmt)
 	if ok && len(block.List) < 2 {
 		return nil
@@ -68,10 +79,19 @@ func printBlockLayout(fs *token.FileSet, node ast.Node, src []byte) *blockLayout
 	if err != nil {
 		return nil
 	}
-	layout := &blockLayout{block: block, base: base, unchanged: bytes.Equal(src[base.start:base.end], base.replacement)}
-	if ok {
-		layout.firstLine = fs.PositionFor(block.Lbrace, false).Line + 1
-		layout.lines = layout.statementRanges(fs)
+	layout := &blockLayout{block: block, base: base, single: single, unchanged: bytes.Equal(src[base.start:base.end], base.replacement)}
+	if !ok {
+		return layout
+	}
+	layout.firstLine = fs.PositionFor(block.Lbrace, false).Line + 1
+	rows := bytes.Split(base.replacement, []byte{'\n'})
+	// Preserve the original consecutive-row assignment splice even when
+	// a form feed in a literal makes the printer consume a blank line.
+	consecutive := len(rows) == len(block.List)+2
+	regular := bytes.IndexByte(base.replacement, '\f') < 0 && len(rows) == fs.PositionFor(block.Rbrace, false).Line-layout.firstLine+2
+	if consecutive || regular {
+		layout.lines = layout.statementRanges(fs, rows)
+		layout.canBlank = consecutive && regular
 	}
 	return layout
 }
@@ -95,32 +115,44 @@ func (l *blockLayout) compact(edit mutationEdit) mutationEdit {
 	return edit
 }
 
-// Flat statements on consecutive lines have independent printer output.
-// Keep each span so the walk need only print the replacement statement.
-func (l *blockLayout) statementRanges(fs *token.FileSet) []byteRange {
-	block, first := l.block, l.firstLine
-	for i, stmt := range block.List {
-		switch stmt.(type) {
-		case *ast.AssignStmt, *ast.IncDecStmt, *ast.ExprStmt:
-		default:
-			return nil
-		}
-		if fs.PositionFor(stmt.Pos(), false).Line != first+i || fs.PositionFor(stmt.End()-1, false).Line != first+i {
-			return nil
-		}
-	}
-	rows := bytes.Split(l.base.replacement, []byte{'\n'})
-	if len(rows) != len(block.List)+2 {
+type blockRow struct {
+	byteRange
+	stmt int
+}
+
+// Map statements to physical rows. Only use the print if it kept every
+// statement on its own row and preserved the gaps between statements.
+func (l *blockLayout) statementRanges(fs *token.FileSet, rows [][]byte) []blockRow {
+	if len(rows) < len(l.block.List)+2 {
 		return nil
 	}
-	lines := make([]byteRange, len(block.List))
+	lines := make([]blockRow, len(rows)-2)
 	offset := len(rows[0]) + 1
-	for i, line := range rows[1 : len(rows)-1] {
-		end := offset + len(line)
-		lines[i] = byteRange{end - len(bytes.TrimLeft(line, " \t")), end}
+	index := 0
+	for i, row := range rows[1 : len(rows)-1] {
+		end := offset + len(row)
+		if len(row) > 0 {
+			if index >= len(l.block.List) || !flatStatement(fs, l.block.List[index], l.firstLine+i) {
+				return nil
+			}
+			start := end - len(bytes.TrimLeft(row, " \t"))
+			lines[i] = blockRow{byteRange{start, end}, index}
+			index++
+		}
 		offset = end + 1
 	}
+	if index != len(l.block.List) {
+		return nil
+	}
 	return lines
+}
+
+func flatStatement(fs *token.FileSet, stmt ast.Stmt, line int) bool {
+	switch stmt.(type) {
+	case *ast.AssignStmt, *ast.IncDecStmt, *ast.ExprStmt:
+		return fs.PositionFor(stmt.Pos(), false).Line == line && fs.PositionFor(stmt.End()-1, false).Line == line
+	}
+	return false
 }
 
 func (l *blockLayout) replace(fs *token.FileSet, pos token.Pos) (mutationEdit, bool) {
@@ -131,17 +163,26 @@ func (l *blockLayout) replace(fs *token.FileSet, pos token.Pos) (mutationEdit, b
 	if i < 0 || i >= len(l.lines) {
 		return mutationEdit{}, false
 	}
-	// An empty statement disappears and can change adjacent line breaks.
-	stmt, ok := l.block.List[i].(*ast.AssignStmt)
-	if !ok {
-		return mutationEdit{}, false
-	}
-	var line bytes.Buffer
-	if printer.Fprint(&line, fs, stmt) != nil || bytes.IndexByte(line.Bytes(), '\n') >= 0 {
-		return mutationEdit{}, false
-	}
+	row := l.lines[i]
 	edit := l.base
-	edit.layout, edit.slot, edit.span = l, i+1, l.lines[i]
-	edit.replacement = line.Bytes()
+	edit.layout, edit.slot, edit.span = l, i+1, row.byteRange
+	switch stmt := l.block.List[row.stmt].(type) {
+	case *ast.AssignStmt:
+		var line bytes.Buffer
+		if printer.Fprint(&line, fs, stmt) != nil || bytes.IndexByte(line.Bytes(), '\n') >= 0 {
+			return mutationEdit{}, false
+		}
+		edit.replacement = line.Bytes()
+	case *ast.EmptyStmt:
+		// The printer leaves a blank row without indentation. Existing
+		// blank rows can merge with it, so print those blocks as a whole.
+		if !l.canBlank {
+			return mutationEdit{}, false
+		}
+		edit.span.start = bytes.LastIndexByte(l.base.replacement[:row.start], '\n') + 1
+		edit.replacement = nil
+	default:
+		return mutationEdit{}, false
+	}
 	return edit, true
 }

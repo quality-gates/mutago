@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"go/types"
 	"hash"
+	"math/bits"
 	"slices"
 	"strings"
 
@@ -256,21 +257,31 @@ func walkLineDiff(before, after []string) (removed, added []string) {
 type deletionTest func(i, j, matched int) bool
 
 func lineMatches(left, right []string, distinct int) deletionTest {
+	// Try the cost of a binary search per line before indexing pairs.
+	passes := bits.Len(uint(min(len(left), len(right))))
+	if test := nearMatches(left, right, passes); test != nil {
+		return test
+	}
+	return reorderedMatches(left, right, distinct)
+}
+
+func nearMatches(left, right []string, passes int) deletionTest {
 	a, b := left, right
 	if len(a) > len(b) {
 		a, b = b, a
 	}
-	// A single edit often leaves all or all but one of a in order.
-	var starts [2][]int
-	starts[0] = latestStarts(a, b, nil)
-	length := len(a)
-	if starts[0][0] < 0 {
-		starts[1] = latestStarts(a, b, starts[0])
-		if starts[1][0] < 0 {
-			return reorderedMatches(left, right, distinct)
-		}
-		length--
+	// Dropping t trailing lines from both inputs loses at most t ordered
+	// matches. A prefix that already needs too many skips rules out the
+	// full search. Probe at least two lines per pass on the shorter side.
+	trim := min(len(b)-len(b)/passes, len(a)-2*passes)
+	if trim > 0 && matchStarts(a[:len(a)-trim], b[:len(b)-trim], passes) == nil {
+		return nil
 	}
+	starts := matchStarts(a, b, passes)
+	if starts == nil {
+		return nil
+	}
+	length := len(a) - (len(starts) - 1)
 	return func(i, j, matched int) bool {
 		i++
 		if len(left) > len(right) {
@@ -279,6 +290,20 @@ func lineMatches(left, right []string, distinct int) deletionTest {
 		skips := len(a) - i - (length - matched)
 		return skips >= 0 && starts[skips][i] >= j
 	}
+}
+
+// Each pass allows one more omission from a. Keep the rows for traceback.
+func matchStarts(a, b []string, passes int) [][]int {
+	starts := make([][]int, 0, passes)
+	var row []int
+	for range passes {
+		row = latestStarts(a, b, row)
+		starts = append(starts, row)
+		if row[0] >= 0 {
+			return starts
+		}
+	}
+	return nil
 }
 
 // row[i] is the latest start in b that can match a[i:] with the allowed

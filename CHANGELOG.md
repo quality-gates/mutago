@@ -6,8 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ## [Unreleased]
 
+## [v2.10.49] (2027-01-02)
+
 ### Changed
-- Store only the changed part of each statement removal, hash shared prefixes once, and speed up comparisons of reordered lines. Saved mutant IDs, blacklist checksums, and generated source stay the same.
+- Use less time and memory to identify statement removals in wide blocks and compare reordered lines. Saved mutant IDs, blacklist checksums, and generated source stay the same.
 
 ## [v2.10.48] (2027-01-02)
 
@@ -841,7 +843,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ---
 
-[Unreleased]: https://github.com/quality-gates/mutago/compare/v2.10.48...HEAD
+[Unreleased]: https://github.com/quality-gates/mutago/compare/v2.10.49...HEAD
+[v2.10.49]: https://github.com/quality-gates/mutago/compare/v2.10.48...v2.10.49
 [v2.10.48]: https://github.com/quality-gates/mutago/compare/v2.10.47...v2.10.48
 [v2.10.47]: https://github.com/quality-gates/mutago/compare/v2.10.46...v2.10.47
 [v2.10.46]: https://github.com/quality-gates/mutago/compare/v2.10.45...v2.10.46

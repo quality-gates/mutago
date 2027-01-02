@@ -86,7 +86,10 @@ func (d *blockDiff) digest(file, name string, edit mutationEdit) hash.Hash {
 		return nil
 	}
 	line, next := d.lines[edit.slot-1], d.lines[edit.slot]
-	text := line.indent + string(edit.replacement)
+	var text string
+	if len(edit.replacement) > 0 {
+		text = line.indent + string(edit.replacement)
+	}
 	if _, match := d.positions[text]; match || strings.HasPrefix(text, "++ ") {
 		return nil
 	}
