@@ -1,0 +1,107 @@
+Base ef793c6 | staged tree 6f444547d4f0cd4ceeb29ae7e3c368f512fca4a4
+Go 1.26.12, darwin/arm64, GOMAXPROCS=1
+git diff --cached --check and verification reference check passed.
+ineffassign on both touched packages: PASS
+Pre-commit: full suite with a 30-minute Go test package budget. No test omitted.
+The first complete suite attempt hit Go’s default ten-minute CLI package timeout.
+The active test passed independently and the entire suite passed on rerun.
+Mutation gate: one worker, 120-second execution timeout. Engine excluded by the repository script.
+Then model checks, broken implementation probes, CLI smoke and layout comparisons.
+
+Verify repository fast checks incl build + full test
+== license file ==
+ok
+== gofmt -s ==
+ok
+== go vet ./... ==
+ok
+== go build ./... ==
+ok
+== gocyclo -over 15 ==
+ok
+== ineffassign ==
+== messgo ==
+ok
+== go test ./... ==
+ok  	github.com/quality-gates/mutago/v2	0.370s
+ok  	github.com/quality-gates/mutago/v2/astutil	1.482s
+ok  	github.com/quality-gates/mutago/v2/cmd/mutago	833.042s
+ok  	github.com/quality-gates/mutago/v2/example	0.242s
+ok  	github.com/quality-gates/mutago/v2/example/sub	0.356s
+ok  	github.com/quality-gates/mutago/v2/internal/annotation	0.521s
+ok  	github.com/quality-gates/mutago/v2/internal/baseline	0.354s
+ok  	github.com/quality-gates/mutago/v2/internal/console	0.307s
+ok  	github.com/quality-gates/mutago/v2/internal/coverage	28.742s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	73.692s
+ok  	github.com/quality-gates/mutago/v2/internal/filter	0.344s
+ok  	github.com/quality-gates/mutago/v2/internal/gitdiff	2.123s
+ok  	github.com/quality-gates/mutago/v2/internal/importing	1.711s
+ok  	github.com/quality-gates/mutago/v2/internal/importing/cgofixture	0.337s
+ok  	github.com/quality-gates/mutago/v2/internal/importing/filepathfixtures	0.457s [no tests to run]
+?   	github.com/quality-gates/mutago/v2/internal/importing/filepathfixtures/secondfixturespackage	[no test files]
+ok  	github.com/quality-gates/mutago/v2/internal/models	0.435s
+ok  	github.com/quality-gates/mutago/v2/internal/parser	1.077s
+ok  	github.com/quality-gates/mutago/v2/internal/reportmaker	0.428s
+ok  	github.com/quality-gates/mutago/v2/internal/sourcepath	0.357s
+?   	github.com/quality-gates/mutago/v2/internal/version	[no test files]
+ok  	github.com/quality-gates/mutago/v2/mutator	0.283s
+ok  	github.com/quality-gates/mutago/v2/mutator/arithmetic	0.460s
+ok  	github.com/quality-gates/mutago/v2/mutator/branch	2.180s
+ok  	github.com/quality-gates/mutago/v2/mutator/composite	0.968s
+ok  	github.com/quality-gates/mutago/v2/mutator/concurrency	0.641s
+ok  	github.com/quality-gates/mutago/v2/mutator/conditional	0.526s
+ok  	github.com/quality-gates/mutago/v2/mutator/expression	0.989s
+ok  	github.com/quality-gates/mutago/v2/mutator/loop	0.783s
+ok  	github.com/quality-gates/mutago/v2/mutator/numbers	0.508s
+ok  	github.com/quality-gates/mutago/v2/mutator/select	0.648s
+ok  	github.com/quality-gates/mutago/v2/mutator/statement	1.314s
+ok  	github.com/quality-gates/mutago/v2/scripts	70.549s
+ok  	github.com/quality-gates/mutago/v2/scripts/exec	39.986s
+?   	github.com/quality-gates/mutago/v2/test	[no test files]
+ok
+all pre-commit checks passed.
+Verify changed code
+The mutation score is 0.00% (0 killed, 0 escaped, 0 errored, 0 not covered, 0 skipped, 0 total)
+The covered-code mutation score is 0.00%
+Verify scope and finalization models
+Model checking completed. No error has been found.
+45 states generated, 11 distinct states found, 0 states left on queue.
+ok  	github.com/quality-gates/mutago/v2/internal/engine	1.065s
+Detected broken admission implementation
+Detected broken runner implementation
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.949s
+Model checking completed. No error has been found.
+128 states generated, 96 distinct states found, 0 states left on queue.
+Model checking completed. No error has been found.
+3329 states generated, 384 distinct states found, 0 states left on queue.
+Detected broken index model
+Detected broken safety model
+Detected broken path model
+Model checking completed. No error has been found.
+3329 states generated, 384 distinct states found, 0 states left on queue.
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.269s
+Detected broken finalize
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.339s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.350s
+Detected broken generate
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.289s
+ok  	github.com/quality-gates/mutago/v2/astutil	0.361s
+Detected broken index
+ok  	github.com/quality-gates/mutago/v2/astutil	0.276s
+ok  	github.com/quality-gates/mutago/v2/astutil	0.246s
+Detected broken safety
+ok  	github.com/quality-gates/mutago/v2/astutil	0.299s
+ok  	github.com/quality-gates/mutago/v2/internal/coverage	0.345s
+Detected broken path
+ok  	github.com/quality-gates/mutago/v2/internal/coverage	0.280s
+Smoke
+Total: 78 mutation(s) would be generated. No files written, no tests run.
+Cannot do a mutation testing summary since no exec command was executed.
+GATES_OK
+Model checking completed. No error has been found.
+42 states generated, 34 distinct states found, 0 states left on queue.
+ok  	github.com/quality-gates/mutago/v2	0.347s
+ok  	github.com/quality-gates/mutago/v2	0.258s
+lf 12 c0ae2bb371e8f44ebd042cf7b06e80683f1d47b6fa77b927aa19b55e59401843 PASS
+crlf 12 d33324f948b450a6883a870e5abda1f44034a031d5e7fba9a94c6c8c68d7a63b PASS
+EXTRA_OK

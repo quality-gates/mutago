@@ -1,0 +1,160 @@
+go version go1.26.12 darwin/arm64
+PARITY_OK
+Selection parity: PASS
+binary original
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	  18267250 ns/op	16075040 B/op	   50137 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	  15914542 ns/op	14455872 B/op	   41018 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	 144436416 ns/op	101001328 B/op	  182693 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	 190405792 ns/op	94038896 B/op	  144472 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	1870564417 ns/op	675002512 B/op	  690703 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	4312900125 ns/op	642836840 B/op	  534014 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	12608562458 ns/op	4679385432 B/op	 2673486 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	21444710667 ns/op	4535121880 B/op	 2038584 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	20055853542 ns/op	4573743192 B/op	 2672771 allocs/op
+PASS
+binary candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	   7328375 ns/op	 2954800 B/op	    5844 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	   2325417 ns/op	 3370680 B/op	    8740 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	  18188166 ns/op	11969616 B/op	   12367 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	  19398833 ns/op	13284760 B/op	   18768 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	  72090875 ns/op	48158248 B/op	   26210 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	  69223042 ns/op	52864304 B/op	   40218 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	 390159459 ns/op	209459920 B/op	   57062 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	 245000500 ns/op	210310288 B/op	   86672 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	 239746000 ns/op	209128392 B/op	   85868 allocs/op
+PASS
+binary candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	   4139584 ns/op	 2954912 B/op	    5846 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	   3940208 ns/op	 3370584 B/op	    8738 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	  15629625 ns/op	11969776 B/op	   12370 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	  16897542 ns/op	13284648 B/op	   18766 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	  53333250 ns/op	48175016 B/op	   26212 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	  76479875 ns/op	52864552 B/op	   40222 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	 277221583 ns/op	209459560 B/op	   57057 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	 318807625 ns/op	210310240 B/op	   86671 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	 413061125 ns/op	209128952 B/op	   85876 allocs/op
+PASS
+binary original
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	  14314291 ns/op	16075088 B/op	   50138 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	  14298041 ns/op	14455968 B/op	   41020 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	 118419041 ns/op	101001296 B/op	  182693 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	 158057042 ns/op	94038944 B/op	  144473 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	 693192834 ns/op	674999272 B/op	  690656 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	1690169334 ns/op	642851912 B/op	  533993 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	5006729875 ns/op	4679253888 B/op	 2673481 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	7461764084 ns/op	4535121536 B/op	 2038579 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	10983920292 ns/op	4573876424 B/op	 2672818 allocs/op
+PASS
+binary original
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	  24429375 ns/op	16074992 B/op	   50136 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	  27779125 ns/op	14455984 B/op	   41020 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	 316628709 ns/op	101001344 B/op	  182694 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	 141943791 ns/op	94038880 B/op	  144472 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	1719280500 ns/op	675002496 B/op	  690702 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	1953307333 ns/op	642835144 B/op	  533991 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	6405150167 ns/op	4679242280 B/op	 2673453 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	7055989292 ns/op	4535028488 B/op	 2038547 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	4213014375 ns/op	4573762096 B/op	 2672772 allocs/op
+PASS
+binary candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	   7198583 ns/op	 2954912 B/op	    5846 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	   2499209 ns/op	 3370584 B/op	    8738 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	  19187084 ns/op	11969616 B/op	   12367 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	  20069458 ns/op	13284840 B/op	   18769 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	  70829125 ns/op	48158248 B/op	   26210 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	  67677125 ns/op	52864224 B/op	   40217 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	 210657833 ns/op	209459936 B/op	   57063 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	 247428833 ns/op	210310520 B/op	   86675 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	 301583208 ns/op	209128456 B/op	   85869 allocs/op
+PASS
+binary candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	   2345625 ns/op	 2954848 B/op	    5845 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	   3692125 ns/op	 3370584 B/op	    8738 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	  25087958 ns/op	11969712 B/op	   12369 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	  15010541 ns/op	13284712 B/op	   18767 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	  51727584 ns/op	48158296 B/op	   26211 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	  53974375 ns/op	52864368 B/op	   40220 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	 205002334 ns/op	209459512 B/op	   57056 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	 239984833 ns/op	210310240 B/op	   86672 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	 226420292 ns/op	209128656 B/op	   85872 allocs/op
+PASS
+binary original
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	  24936042 ns/op	16074992 B/op	   50136 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	  25146417 ns/op	14455968 B/op	   41020 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	 138740750 ns/op	101001232 B/op	  182692 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	 153044083 ns/op	94055840 B/op	  144477 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	1374214417 ns/op	675001872 B/op	  690693 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	1109911250 ns/op	642834032 B/op	  533976 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	5331205125 ns/op	4679278344 B/op	 2673456 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	5749609208 ns/op	4535114024 B/op	 2038586 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	4503544792 ns/op	4573740512 B/op	 2672734 allocs/op
+PASS
+binary original
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	  28569917 ns/op	16075088 B/op	   50138 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	  36646375 ns/op	14455872 B/op	   41018 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	 176730083 ns/op	101001360 B/op	  182694 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	 142124459 ns/op	94038928 B/op	  144473 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	 728139334 ns/op	675002760 B/op	  690706 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	 877227750 ns/op	642833200 B/op	  533964 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	3338299459 ns/op	4679311440 B/op	 2673415 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	3395502750 ns/op	4535067240 B/op	 2038511 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	5112184209 ns/op	4573742712 B/op	 2672764 allocs/op
+PASS
+binary candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       1	   3859500 ns/op	 2955008 B/op	    5848 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       1	   6648042 ns/op	 3370584 B/op	    8738 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       1	  14224208 ns/op	11969664 B/op	   12368 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       1	  10311291 ns/op	13284776 B/op	   18768 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       1	  42080375 ns/op	48158264 B/op	   26210 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       1	  60099500 ns/op	52864616 B/op	   40223 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       1	 360299292 ns/op	209459512 B/op	   57056 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       1	 499788708 ns/op	210310584 B/op	   86675 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       1	 354055000 ns/op	209128672 B/op	   85872 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/800         	      10	 294897817 ns/op	209263272 B/op	   56264 allocs/op
+PASS
+BENCH_OK

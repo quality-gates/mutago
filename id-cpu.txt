@@ -1,0 +1,57 @@
+File: candidate.test
+Type: cpu
+Time: 2027-01-02 08:05:32 GMT
+Duration: 3.11s, Total samples = 1.67s (53.73%)
+Showing nodes accounting for 1.32s, 79.04% of 1.67s total
+Showing top 50 nodes out of 150
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.95s 56.89%  runtime.systemstack
+         0     0%     0%      0.85s 50.90%  github.com/quality-gates/mutago/v2.(*mutationWalk).Visit
+         0     0%     0%      0.85s 50.90%  github.com/quality-gates/mutago/v2.VisitMutations
+         0     0%     0%      0.85s 50.90%  github.com/quality-gates/mutago/v2/internal/engine.BenchmarkWideBlockIdentities.func1
+         0     0%     0%      0.85s 50.90%  github.com/quality-gates/mutago/v2/internal/engine.benchmarkWideBlockIdentities
+         0     0%     0%      0.85s 50.90%  github.com/quality-gates/mutago/v2/internal/engine.mutantIdentities
+         0     0%     0%      0.85s 50.90%  github.com/quality-gates/mutago/v2/internal/engine.visitEdits
+         0     0%     0%      0.85s 50.90%  go/ast.Walk
+         0     0%     0%      0.85s 50.90%  go/ast.walkList[go.shape.interface { End go/token.Pos; Pos go/token.Pos; go/ast.declNode }] (inline)
+         0     0%     0%      0.85s 50.90%  go/ast.walkList[go.shape.interface { End go/token.Pos; Pos go/token.Pos; go/ast.stmtNode }] (inline)
+         0     0%     0%      0.85s 50.90%  testing.(*B).run1.func1
+         0     0%     0%      0.85s 50.90%  testing.(*B).runN
+         0     0%     0%      0.83s 49.70%  github.com/quality-gates/mutago/v2.(*mutationWalk).Visit.func1
+         0     0%     0%      0.83s 49.70%  github.com/quality-gates/mutago/v2.withMutation
+         0     0%     0%      0.83s 49.70%  github.com/quality-gates/mutago/v2/internal/engine.visitEdits.func2
+         0     0%     0%      0.81s 48.50%  github.com/quality-gates/mutago/v2/internal/engine.mutantIdentities.func1
+         0     0%     0%      0.63s 37.72%  runtime.(*mheap).alloc.func1
+         0     0%     0%      0.63s 37.72%  runtime.(*mheap).allocSpan
+     0.63s 37.72% 37.72%      0.63s 37.72%  runtime.madvise
+         0     0% 37.72%      0.62s 37.13%  runtime.sysUsed (inline)
+         0     0% 37.72%      0.62s 37.13%  runtime.sysUsedOS (inline)
+         0     0% 37.72%      0.32s 19.16%  github.com/quality-gates/mutago/v2/internal/baseline.MutantIDAt
+     0.06s  3.59% 41.32%      0.25s 14.97%  strings.(*Builder).WriteString (inline)
+         0     0% 41.32%      0.23s 13.77%  github.com/quality-gates/mutago/v2/internal/engine.editChangedLines
+     0.01s   0.6% 41.92%      0.19s 11.38%  github.com/quality-gates/mutago/v2/internal/baseline.MutantIDAt.SplitSeq.splitSeq.func1 (inline)
+         0     0% 41.92%      0.19s 11.38%  github.com/quality-gates/mutago/v2/internal/engine.formatChangedLines
+         0     0% 41.92%      0.18s 10.78%  github.com/quality-gates/mutago/v2/internal/engine.writeDiffLines
+     0.18s 10.78% 52.69%      0.18s 10.78%  runtime.kevent
+         0     0% 52.69%      0.18s 10.78%  runtime.netpoll
+         0     0% 52.69%      0.18s 10.78%  runtime.startTheWorldWithSema
+         0     0% 52.69%      0.14s  8.38%  github.com/quality-gates/mutago/v2/internal/engine.splitDiffLines
+     0.14s  8.38% 61.08%      0.14s  8.38%  runtime.memmove
+     0.01s   0.6% 61.68%      0.12s  7.19%  github.com/quality-gates/mutago/v2/internal/baseline.MutantIDAt-range1
+         0     0% 61.68%      0.12s  7.19%  runtime.mallocgc
+         0     0% 61.68%      0.11s  6.59%  crypto/md5.(*digest).Write
+         0     0% 61.68%      0.11s  6.59%  crypto/md5.Sum
+     0.11s  6.59% 68.26%      0.11s  6.59%  crypto/md5.block
+         0     0% 68.26%      0.11s  6.59%  runtime.gcStart.func4
+         0     0% 68.26%      0.11s  6.59%  strings.Split (inline)
+     0.03s  1.80% 70.06%      0.11s  6.59%  strings.genSplit
+     0.02s  1.20% 71.26%      0.09s  5.39%  gcWriteBarrier
+         0     0% 71.26%      0.09s  5.39%  github.com/quality-gates/mutago/v2/internal/engine.diffAfterPrefix
+         0     0% 71.26%      0.09s  5.39%  github.com/quality-gates/mutago/v2/internal/engine.sharedLines (inline)
+         0     0% 71.26%      0.09s  5.39%  github.com/quality-gates/mutago/v2/internal/engine.walkLineDiff
+     0.02s  1.20% 72.46%      0.09s  5.39%  internal/stringslite.Index
+         0     0% 72.46%      0.09s  5.39%  strings.Index (inline)
+     0.04s  2.40% 74.85%      0.08s  4.79%  runtime.mapassign_faststr
+     0.07s  4.19% 79.04%      0.07s  4.19%  internal/bytealg.IndexByteString
+         0     0% 79.04%      0.07s  4.19%  internal/stringslite.IndexByte (inline)
+         0     0% 79.04%      0.07s  4.19%  runtime.gcMarkTermination.func3
