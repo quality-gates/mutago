@@ -202,6 +202,31 @@ func TestMainRunMutantIDScopesOtherMutants(t *testing.T) {
 	dry := testMain(t, root, append([]string{"--dry-run", "--run-mutant-id", addID}, common...), returnOk, "1 mutation(s) would be generated")
 	assert.NotContains(t, dry, "2 mutation(s) would be generated")
 
+	generate := func(selection ...string) []string {
+		t.Helper()
+		tmp := t.TempDir()
+		t.Setenv("TMPDIR", tmp)
+		args := append([]string{"--no-exec", "--do-not-remove-tmp-folder"}, selection...)
+		out := testMain(t, root, append(args, common...), returnOk, "Cannot do a mutation testing summary")
+		assert.NotContains(t, out, "No mutant with ID")
+		files, err := filepath.Glob(filepath.Join(tmp, "mutago-*", "calc.go.[0-9]*"))
+		require.NoError(t, err)
+		var sources []string
+		for _, file := range files {
+			data, err := os.ReadFile(file)
+			require.NoError(t, err)
+			sources = append(sources, string(data))
+		}
+		return sources
+	}
+	all := generate()
+	selected := generate("--run-mutant-id", addID)
+	require.Len(t, selected, 1)
+	assert.Contains(t, all, selected[0])
+	assert.Greater(t, len(all), len(selected))
+	assert.Contains(t, selected[0], "func Add(a, b int) int { return a - b }")
+	assert.Contains(t, selected[0], "func Sum(a, b int) int { return a - b }")
+
 	uncovered := testMain(t, root, append([]string{"--coverage", "--run-mutant-id", sumID, "--logger-summary-json"}, common...), returnOk, "NOT COVERED")
 	assert.NotContains(t, uncovered, "No mutant with ID")
 	assert.NotContains(t, uncovered, "KILLED")

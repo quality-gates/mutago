@@ -9,7 +9,6 @@ import (
 	"go/types"
 	"strings"
 
-	"github.com/quality-gates/mutago/v2"
 	"github.com/quality-gates/mutago/v2/internal/baseline"
 	"github.com/quality-gates/mutago/v2/mutator"
 )
@@ -25,26 +24,19 @@ import (
 func mutantIdentities(pkg *types.Package, info *types.Info, fset *token.FileSet, file ast.Node, original []byte, relFile, mutatorName string, m mutator.Mutator) map[string]string {
 	ids := make(map[string]string)
 	occurrences := make(map[string]int)
-	_ = mutago.VisitMutations(context.Background(), pkg, info, file, m, func(mutation mutago.PositionedMutation) error {
-		if key, text, ok := identityText(fset, mutation, original); ok {
-			if _, dup := ids[key]; !dup {
-				ids[key] = baseline.MutantIDAt(relFile, mutatorName, text, occurrences[text])
-				occurrences[text]++
-			}
+	item := mutatorItem{Name: mutatorName, Mutator: m}
+	visitEdits(context.Background(), pkg, info, file, fset, original, item, func(change capturedMutation) {
+		if change.err != nil {
+			return // The filtered walk reports capture failures.
 		}
-		return nil
+		key := change.edit.key()
+		if _, dup := ids[key]; !dup {
+			text := formatChangedLines(editChangedLines(original, change.edit))
+			ids[key] = baseline.MutantIDAt(relFile, mutatorName, text, occurrences[text])
+			occurrences[text]++
+		}
 	})
 	return ids
-}
-
-// identityText returns the edit key and changed line text of a pending mutation.
-// An edit that cannot be captured gets no ID; the filtered walk reports it.
-func identityText(fset *token.FileSet, mutation mutago.PositionedMutation, original []byte) (key, text string, ok bool) {
-	edit, err := captureMutationEdit(fset, mutation.Node, mutation.Start, mutation.End, original)
-	if err != nil {
-		return "", "", false
-	}
-	return edit.key(), formatChangedLines(editChangedLines(original, edit)), true
 }
 
 // editChangedLines returns the removed and added lines of edit in original,
@@ -68,28 +60,15 @@ func editChangedLines(original []byte, edit mutationEdit) (removed, added []stri
 	after = append(after, original[lineStart:edit.start]...)
 	after = append(after, edit.replacement...)
 	after = append(after, original[edit.end:lineEnd]...)
-	beforeLines := splitDiffLines(before)
-	afterLines := splitDiffLines(after)
-	if isLinePrefix(beforeLines, afterLines) || isLinePrefix(afterLines, beforeLines) {
+	beforeLines, afterLines := trimLinePrefix(splitDiffLines(before), splitDiffLines(after))
+	if len(beforeLines) == 0 || len(afterLines) == 0 {
 		mutated := make([]byte, 0, len(original)-(edit.end-edit.start)+len(edit.replacement))
 		mutated = append(mutated, original[:edit.start]...)
 		mutated = append(mutated, edit.replacement...)
 		mutated = append(mutated, original[edit.end:]...)
 		return changedLines(original, mutated)
 	}
-	return changedLines(before, after)
-}
-
-func isLinePrefix(prefix, lines []string) bool {
-	if len(prefix) > len(lines) {
-		return false
-	}
-	for i, line := range prefix {
-		if lines[i] != line {
-			return false
-		}
-	}
-	return true
+	return diffAfterPrefix(beforeLines, afterLines)
 }
 
 // key identifies one edit within one file.
@@ -99,9 +78,18 @@ func (e mutationEdit) key() string {
 
 func formatChangedLines(removed, added []string) string {
 	var b strings.Builder
+	b.Grow(diffLineBytes(removed) + diffLineBytes(added))
 	writeDiffLines(&b, "-", removed)
 	writeDiffLines(&b, "+", added)
 	return b.String()
+}
+
+func diffLineBytes(lines []string) int {
+	n := 2 * len(lines) // prefix and newline
+	for _, line := range lines {
+		n += len(line)
+	}
+	return n
 }
 
 func writeDiffLines(b *strings.Builder, prefix string, lines []string) {
@@ -115,18 +103,25 @@ func writeDiffLines(b *strings.Builder, prefix string, lines []string) {
 // changedLines returns removed and added line text.
 // The sequences match the "-" and "+" body lines of diff -u. MutantID ignores
 // headers and context, so only these sequences affect the stable ID.
-// Like diff, it drops the common leading and trailing lines first, so the
-// quadratic LCS covers only the edited region.
 func changedLines(original, mutated []byte) (removed, added []string) {
-	before := splitDiffLines(original)
-	after := splitDiffLines(mutated)
+	return diffAfterPrefix(trimLinePrefix(splitDiffLines(original), splitDiffLines(mutated)))
+}
+
+func trimLinePrefix(before, after []string) ([]string, []string) {
 	for len(before) > 0 && len(after) > 0 && before[0] == after[0] {
 		before, after = before[1:], after[1:]
 	}
+	return before, after
+}
+
+func diffAfterPrefix(before, after []string) (removed, added []string) {
 	for len(before) > 0 && len(after) > 0 && before[len(before)-1] == after[len(after)-1] {
 		before, after = before[:len(before)-1], after[:len(after)-1]
 	}
-	return walkLineDiff(before, after, lineLCS(before, after))
+	if len(before) == 0 || len(after) == 0 || (len(before) == 1 && len(after) == 1) {
+		return before, after
+	}
+	return walkLineDiff(before, after)
 }
 
 func splitDiffLines(data []byte) []string {
@@ -141,40 +136,58 @@ func splitDiffLines(data []byte) []string {
 	return parts
 }
 
-func lineLCS(before, after []string) [][]int {
-	n, k := len(before), len(after)
-	dp := make([][]int, n+1)
-	for i := range dp {
-		dp[i] = make([]int, k+1)
+// Lines absent from the other side cannot contribute to any suffix LCS.
+// suffix[i] indexes the projection of lines[i:], including the empty suffix.
+func projectLines(lines []string, shared map[string]bool) (projected []string, suffix []int) {
+	suffix = make([]int, len(lines)+1)
+	for i, line := range lines {
+		if shared[line] {
+			projected = append(projected, line)
+		}
+		suffix[i+1] = len(projected)
 	}
-	for i := n - 1; i >= 0; i-- {
-		fillLCSRow(dp, before, after, i)
-	}
-	return dp
+	return projected, suffix
 }
 
-func fillLCSRow(dp [][]int, before, after []string, i int) {
-	for j := len(after) - 1; j >= 0; j-- {
-		if before[i] == after[j] {
-			dp[i][j] = dp[i+1][j+1] + 1
-			continue
-		}
-		dp[i][j] = dp[i+1][j]
-		if dp[i][j+1] > dp[i][j] {
-			dp[i][j] = dp[i][j+1]
+// sharedLines marks lines present on both sides, or returns nil if disjoint.
+func sharedLines(before, after []string) map[string]bool {
+	seen := make(map[string]bool, len(before))
+	for _, line := range before {
+		seen[line] = false
+	}
+	found := false
+	for _, line := range after {
+		if _, ok := seen[line]; ok {
+			seen[line] = true
+			found = true
 		}
 	}
+	if !found {
+		return nil
+	}
+	return seen
 }
 
-func walkLineDiff(before, after []string, dp [][]int) (removed, added []string) {
+func walkLineDiff(before, after []string) (removed, added []string) {
+	shared := sharedLines(before, after)
+	if shared == nil {
+		return before, after
+	}
+	left, row := projectLines(before, shared)
+	right, col := projectLines(after, shared)
+	remaining, canKeep := lineMatches(left, right)
+
+	// Walk the raw lines. Even an unmatched column can tie with a
+	// deletion, and deleting first determines which duplicate survives.
 	i, j := 0, 0
 	for i < len(before) && j < len(after) {
 		if before[i] == after[j] {
+			remaining--
 			i++
 			j++
 			continue
 		}
-		if dp[i+1][j] >= dp[i][j+1] {
+		if canKeep(row[i+1], col[j], remaining) {
 			removed = append(removed, before[i])
 			i++
 			continue
@@ -185,4 +198,54 @@ func walkLineDiff(before, after []string, dp [][]int) (removed, added []string) 
 	removed = append(removed, before[i:]...)
 	added = append(added, after[j:]...)
 	return removed, added
+}
+
+// lineMatches returns the longest common subsequence length and a test for
+// whether the suffixes at i and j can still match keep lines. Each pass
+// permits one more skip in the shorter projection. Stop at the first fit.
+func lineMatches(left, right []string) (int, func(i, j, keep int) bool) {
+	a, b := left, right
+	if len(a) > len(b) {
+		a, b = b, a
+	}
+	var starts [][]int
+	var previous []int
+	for {
+		row := latestStarts(a, b, previous)
+		starts = append(starts, row)
+		if row[0] >= 0 {
+			break
+		}
+		previous = row
+	}
+	return len(a) - (len(starts) - 1), func(i, j, keep int) bool {
+		if len(left) > len(right) {
+			i, j = j, i
+		}
+		skips := len(a) - i - keep
+		return skips >= 0 && starts[skips][i] >= j
+	}
+}
+
+// row[i] is the latest start in b that can match a[i:] with the allowed
+// skips, or -1 if none. Either skip a[i] using the previous pass or match
+// it before the start for a[i+1:]. The search only moves left in b, so
+// each pass takes linear time even when lines repeat.
+func latestStarts(a, b []string, previous []int) []int {
+	row := make([]int, len(a)+1)
+	row[len(a)] = len(b)
+	for i := len(a) - 1; i >= 0; i-- {
+		start := -1
+		if previous != nil {
+			start = previous[i+1]
+		}
+		for j := row[i+1] - 1; j > start; j-- {
+			if a[i] == b[j] {
+				start = j
+				break
+			}
+		}
+		row[i] = start
+	}
+	return row
 }
