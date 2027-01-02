@@ -188,21 +188,47 @@ func splitDiffLines(data []byte) []string {
 	return parts
 }
 
-// Lines absent from the other side cannot contribute to any suffix LCS.
-// suffix[i] indexes the projection of lines[i:], including the empty suffix.
-func projectLines(lines []string, shared map[string]bool) (projected []string, suffix []int) {
-	suffix = make([]int, len(lines)+1)
+// suffix[i] indexes the projection of lines[i:], omitting unshared lines.
+func projectLines(lines []string, shared map[string]bool, otherLen int) (projected []string, suffix []int) {
+	suffix = projectionOffsets(lines, shared, otherLen)
+	n := suffix[len(lines)]
+	if n == len(lines) {
+		return lines, suffix
+	}
+	projected = make([]string, 0, n)
 	for i, line := range lines {
-		if shared[line] {
+		if suffix[i+1] != suffix[i] {
 			projected = append(projected, line)
 		}
-		suffix[i+1] = len(projected)
 	}
 	return projected, suffix
 }
 
+// A run can match at most otherLen lines. Keep its last copies so every
+// suffix still has all the matches available to it in the original run.
+func projectionOffsets(lines []string, shared map[string]bool, otherLen int) []int {
+	offsets := make([]int, len(lines)+1)
+	end := 0
+	for i, line := range lines {
+		if len(lines) > otherLen && i == end {
+			end++
+			for end < len(lines) && lines[end] == line {
+				end++
+			}
+		}
+		offsets[i+1] = offsets[i]
+		if end-i <= otherLen && shared[line] {
+			offsets[i+1]++
+		}
+	}
+	return offsets
+}
+
 // sharedLines marks lines present on both sides, or returns nil if disjoint.
 func sharedLines(before, after []string) map[string]bool {
+	if len(before) > len(after) {
+		before, after = after, before
+	}
 	seen := make(map[string]bool, len(before))
 	for _, line := range before {
 		seen[line] = false
@@ -225,9 +251,11 @@ func walkLineDiff(before, after []string) (removed, added []string) {
 	if shared == nil {
 		return before, after
 	}
-	left, row := projectLines(before, shared)
-	right, col := projectLines(after, shared)
-	canDelete := lineMatches(left, right, len(shared))
+	left, row := projectLines(before, shared, len(after))
+	right, col := projectLines(after, shared, len(before))
+	length, canDelete := lineMatches(left, right, len(shared))
+	removed = slices.Grow(removed, len(before)-length)
+	added = slices.Grow(added, len(after)-length)
 
 	// Walk the raw lines. Even an unmatched column can tie with a
 	// deletion, and deleting first determines which duplicate survives.
@@ -256,16 +284,16 @@ func walkLineDiff(before, after []string) (removed, added []string) {
 // suffix LCS length. The walk has already consumed matched equal pairs.
 type deletionTest func(i, j, matched int) bool
 
-func lineMatches(left, right []string, distinct int) deletionTest {
+func lineMatches(left, right []string, distinct int) (int, deletionTest) {
 	// Try the cost of a binary search per line before indexing pairs.
 	passes := bits.Len(uint(min(len(left), len(right))))
-	if test := nearMatches(left, right, passes); test != nil {
-		return test
+	if length, test := nearMatches(left, right, passes); test != nil {
+		return length, test
 	}
 	return reorderedMatches(left, right, distinct)
 }
 
-func nearMatches(left, right []string, passes int) deletionTest {
+func nearMatches(left, right []string, passes int) (int, deletionTest) {
 	a, b := left, right
 	if len(a) > len(b) {
 		a, b = b, a
@@ -275,14 +303,14 @@ func nearMatches(left, right []string, passes int) deletionTest {
 	// full search. Probe at least two lines per pass on the shorter side.
 	trim := min(len(b)-len(b)/passes, len(a)-2*passes)
 	if trim > 0 && matchStarts(a[:len(a)-trim], b[:len(b)-trim], passes) == nil {
-		return nil
+		return 0, nil
 	}
 	starts := matchStarts(a, b, passes)
 	if starts == nil {
-		return nil
+		return 0, nil
 	}
 	length := len(a) - (len(starts) - 1)
-	return func(i, j, matched int) bool {
+	return length, func(i, j, matched int) bool {
 		i++
 		if len(left) > len(right) {
 			i, j = j, i

@@ -5,7 +5,7 @@ import (
 	"sort"
 )
 
-func reorderedMatches(left, right []string, distinct int) deletionTest {
+func reorderedMatches(left, right []string, distinct int) (int, deletionTest) {
 	positions := make(map[string][]int, min(distinct, len(left)))
 	first := make([]int, len(left))
 	for i, line := range left {
@@ -20,16 +20,21 @@ func reorderedMatches(left, right []string, distinct int) deletionTest {
 	words := (len(left) + 63) / 64
 	search := bits.Len(uint(min(len(left), len(right))))
 	budget := int64(words) * int64(len(right)) / int64(search)
-	if pairs := sparsePairs(positions, right, budget); pairs != nil {
-		return sparseMatches(pairs)
-	}
-	// For dense matches, one packed column costs a word per 64 lines.
-	// Keep trying linear rows while they cost less than the full table.
+	pairs, count := sparsePairs(positions, right, budget)
+	// A small rotation can have many equal pairs even in a sparse
+	// table. Try linear rows while they cost less than searching those
+	// pairs (or updating every packed word for a dense table).
 	passes := min(len(left), len(right)) / 64
+	if pairs != nil {
+		passes = int(count * int64(search) / int64(max(len(left), len(right))))
+	}
 	if passes > search {
-		if test := nearMatches(left, right, passes); test != nil {
-			return test
+		if length, test := nearMatches(left, right, passes); test != nil {
+			return length, test
 		}
+	}
+	if pairs != nil {
+		return sparseMatches(pairs)
 	}
 	return packedMatches(positions, right, len(left), words)
 }
@@ -37,8 +42,9 @@ func reorderedMatches(left, right []string, distinct int) deletionTest {
 // A line confined to a single run on each side can always match from
 // the ends of the runs. This preserves the optimum for every suffix pair
 // without enumerating the Cartesian product of the two runs.
-func sparsePairs(positions map[string][]int, right []string, budget int64) [][]int {
+func sparsePairs(positions map[string][]int, right []string, budget int64) ([][]int, int64) {
 	pairs := make([][]int, len(right))
+	var count int64
 	var ends map[string]int
 	for j, line := range right {
 		indices := positions[line]
@@ -55,12 +61,12 @@ func sparsePairs(positions map[string][]int, right []string, budget int64) [][]i
 			}
 		}
 		pairs[j] = indices
-		budget -= int64(len(indices))
-		if budget < 0 {
-			return nil
+		count += int64(len(indices))
+		if count > budget {
+			return nil, 0
 		}
 	}
-	return pairs
+	return pairs, count
 }
 
 func runEnds(lines []string) map[string]int {
@@ -77,7 +83,7 @@ func runEnds(lines []string) map[string]int {
 
 // Hunt-Szymanski on reversed suffixes. For length k+1, keep the history
 // of the latest possible start in left as the right suffix grows.
-func sparseMatches(pairs [][]int) deletionTest {
+func sparseMatches(pairs [][]int) (int, deletionTest) {
 	type start struct{ i, j int }
 	var history [][]start
 	for j := len(pairs) - 1; j >= 0; j-- {
@@ -93,7 +99,7 @@ func sparseMatches(pairs [][]int) deletionTest {
 			history[k] = append(history[k], start{i, j})
 		}
 	}
-	return func(i, j, matched int) bool {
+	return len(history), func(i, j, matched int) bool {
 		if matched == len(history) {
 			return true
 		}
@@ -110,7 +116,7 @@ func sparseMatches(pairs [][]int) deletionTest {
 
 // Column j stores LCS(i,j) - LCS(i+1,j) in bit n-1-i. Low bits
 // represent short suffixes, so subtraction propagates toward longer ones.
-func packedMatches(positions map[string][]int, right []string, n, words int) deletionTest {
+func packedMatches(positions map[string][]int, right []string, n, words int) (int, deletionTest) {
 	masks := make(map[string][]uint64, len(positions))
 	for line, indices := range positions {
 		mask := make([]uint64, words)
@@ -137,7 +143,11 @@ func packedMatches(positions map[string][]int, right []string, n, words int) del
 			shift, borrow = prev>>63, next
 		}
 	}
-	return func(i, j, _ int) bool {
+	length := 0
+	for _, word := range table[:words] {
+		length += bits.OnesCount64(word)
+	}
+	return length, func(i, j, _ int) bool {
 		bit := n - 1 - i
 		return table[j*words+bit/64]&(1<<(bit%64)) == 0
 	}

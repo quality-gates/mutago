@@ -160,8 +160,9 @@ func checkReleasedEdit(t *testing.T, filtered bool, text, expected, want, checks
 		if err != nil || string(got) != expected {
 			t.Errorf("edit: %q, %v; want %q", got, err, expected)
 		}
-		if ids[c.edit.key()] != want || c.checksum("f.go", src) != checksum {
-			t.Errorf("got ID %q, checksum %s; want %q, %s", ids[c.edit.key()], c.checksum("f.go", src), want, checksum)
+		id, present := ids[c.edit.key()]
+		if present != (want != "") || id != want || c.checksum("f.go", src) != checksum {
+			t.Errorf("got ID %q (present: %t), checksum %s; want %q, %s", id, present, c.checksum("f.go", src), want, checksum)
 		}
 		found = true
 	})

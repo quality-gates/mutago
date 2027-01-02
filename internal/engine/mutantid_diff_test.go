@@ -87,6 +87,8 @@ func TestChangedLinesMatchesLegacy(t *testing.T) {
 	z := strings.Repeat("z\n", 640)
 	both(x+"removed\n"+x+y+z, z+"added\n"+y+x)
 	both(x+y+z+x, y+x+z+"added\n")
+	both(x+y, strings.Repeat("y\nx\n", 32))
+	both(x+"removed\n"+x+y, "added\ny\nx\ny\nx\n")
 
 	for _, tc := range []struct{ n, distinct int }{
 		{63, 11}, {64, 11}, {65, 11}, {127, 11}, {128, 11}, {129, 11},
@@ -133,6 +135,29 @@ func BenchmarkChangedLinesNearReorder(b *testing.B) {
 				}
 			}
 		})
+	}
+}
+
+func TestProjectLinesKeepsEndsOfLongRuns(t *testing.T) {
+	lines := strings.Fields("x x x x y x x x")
+	projected, suffix := projectLines(lines, map[string]bool{"x": true}, 2)
+	if !slices.Equal(projected, strings.Fields("x x x x")) || !slices.Equal(suffix, []int{0, 0, 0, 1, 2, 2, 2, 3, 4}) {
+		t.Fatalf("projection %v, suffixes %v", projected, suffix)
+	}
+}
+
+// The repeated lines fit a sparse history, but only the moved run is lost.
+func BenchmarkSparseRotation(b *testing.B) {
+	cycle, _ := reorderedLines(1250, 1250)
+	pattern := strings.Repeat(cycle, 80)
+	moved := strings.Repeat("z\n", 17)
+	left, right := []byte(moved+pattern), []byte(pattern+moved)
+	b.ReportAllocs()
+	for b.Loop() {
+		removed, added := changedLines(left, right)
+		if !slices.Equal(removed, added) || strings.Join(removed, "\n")+"\n" != moved {
+			b.Fatal("expected only the moved run")
+		}
 	}
 }
 
