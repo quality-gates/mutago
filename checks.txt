@@ -1,43 +1,40 @@
-## [v2.10.48] (2027-01-02)
-[Unreleased]: https://github.com/quality-gates/mutago/compare/v2.10.48...HEAD
-[v2.10.48]: https://github.com/quality-gates/mutago/compare/v2.10.47...v2.10.48
+quality-gates/mutago v2.10.49
+Base da105b3a630bd76fded7394f36eac83026661852
+Head a93749406109a1f2f66489b7cd5a227480d19220
+Tree ceea29da7ebf82af984fd59a34be7728873078a7
+Go 1.26.12 darwin/arm64, GOMAXPROCS=1. Pre-commit test timeout: 30m.
+PASS: verification references, explicit ineffassign on engine and baseline, pre-commit, scripts/check-change.sh, verification skills, CLI smoke.
+The changed-code gate exercised no mutants. See separate oracles and CLI controls below.
+Focused race tests: ok  	github.com/quality-gates/mutago/v2/internal/engine	14.877s
 
-./githooks/pre-commit, ./scripts/check-change.sh, dry run and --no-exec on ./example/...
+Selected gate output:
 == license file ==
-ok
 == gofmt -s ==
-ok
 == go vet ./... ==
-ok
 == go build ./... ==
-ok
 == gocyclo -over 15 ==
-ok
 == ineffassign ==
 == messgo ==
-ok
 == go test ./... ==
 ok  	github.com/quality-gates/mutago/v2	(cached)
 ok  	github.com/quality-gates/mutago/v2/astutil	(cached)
-ok  	github.com/quality-gates/mutago/v2/cmd/mutago	929.385s
+ok  	github.com/quality-gates/mutago/v2/cmd/mutago	785.212s
 ok  	github.com/quality-gates/mutago/v2/example	(cached)
 ok  	github.com/quality-gates/mutago/v2/example/sub	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/annotation	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/baseline	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/console	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/coverage	(cached)
-ok  	github.com/quality-gates/mutago/v2/internal/engine	(cached)
+ok  	github.com/quality-gates/mutago/v2/internal/engine	74.014s
 ok  	github.com/quality-gates/mutago/v2/internal/filter	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/gitdiff	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/importing	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/importing/cgofixture	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/importing/filepathfixtures	(cached) [no tests to run]
-?   	github.com/quality-gates/mutago/v2/internal/importing/filepathfixtures/secondfixturespackage	[no test files]
 ok  	github.com/quality-gates/mutago/v2/internal/models	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/parser	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/reportmaker	(cached)
 ok  	github.com/quality-gates/mutago/v2/internal/sourcepath	(cached)
-?   	github.com/quality-gates/mutago/v2/internal/version	[no test files]
 ok  	github.com/quality-gates/mutago/v2/mutator	(cached)
 ok  	github.com/quality-gates/mutago/v2/mutator/arithmetic	(cached)
 ok  	github.com/quality-gates/mutago/v2/mutator/branch	(cached)
@@ -51,11 +48,117 @@ ok  	github.com/quality-gates/mutago/v2/mutator/select	(cached)
 ok  	github.com/quality-gates/mutago/v2/mutator/statement	(cached)
 ok  	github.com/quality-gates/mutago/v2/scripts	(cached)
 ok  	github.com/quality-gates/mutago/v2/scripts/exec	(cached)
-?   	github.com/quality-gates/mutago/v2/test	[no test files]
-ok
 all pre-commit checks passed.
 The mutation score is 0.00% (0 killed, 0 escaped, 0 errored, 0 not covered, 0 skipped, 0 total)
-The covered-code mutation score is 0.00%
+45 states generated, 11 distinct states found, 0 states left on queue.
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.797s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	1.295s
+2737 states generated, 144 distinct states found, 0 states left on queue.
+ok  	github.com/quality-gates/mutago/v2/internal/baseline	0.344s
+ok  	github.com/quality-gates/mutago/v2/internal/baseline	0.255s
+ok  	github.com/quality-gates/mutago/v2/internal/console	0.327s
+ok  	github.com/quality-gates/mutago/v2/internal/console	0.212s
+42 states generated, 34 distinct states found, 0 states left on queue.
+ok  	github.com/quality-gates/mutago/v2	0.311s
+Missing-reset implementation failed the restoration probe as expected.
+Wrong-phase implementation failed the handshake probe as expected.
+ok  	github.com/quality-gates/mutago/v2	0.221s
+128 states generated, 96 distinct states found, 0 states left on queue.
+3329 states generated, 384 distinct states found, 0 states left on queue.
+3329 states generated, 384 distinct states found, 0 states left on queue.
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.887s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.310s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.561s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	0.306s
+ok  	github.com/quality-gates/mutago/v2/astutil	0.357s
+ok  	github.com/quality-gates/mutago/v2/astutil	0.237s
+ok  	github.com/quality-gates/mutago/v2/astutil	0.238s
+ok  	github.com/quality-gates/mutago/v2/astutil	0.262s
+ok  	github.com/quality-gates/mutago/v2/internal/coverage	0.338s
+ok  	github.com/quality-gates/mutago/v2/internal/coverage	0.229s
+393 states generated, 160 distinct states found, 0 states left on queue.
+ok  	github.com/quality-gates/mutago/v2/internal/engine	1.486s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	1.499s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	1.059s
+ok  	github.com/quality-gates/mutago/v2/internal/engine	1.594s
 Total: 78 mutation(s) would be generated. No files written, no tests run.
 Cannot do a mutation testing summary since no exec command was executed.
-RELEASE_GATES_OK
+GATES_OK work
+
+CLI comparisons: base-cli and candidate-cli are Mutago; port-base and port-new are go-mutesting.
+lf 12 c0ae2bb371e8f44ebd042cf7b06e80683f1d47b6fa77b927aa19b55e59401843 PASS
+crlf 12 d33324f948b450a6883a870e5abda1f44034a031d5e7fba9a94c6c8c68d7a63b PASS
+spaces full+dry 800 928c8612eb25eb531e1d179a52f8c6ddd95d52616351dd8c3909dc59b4bbd497 PASS
+spaces selected 1 33afe52202497fe4198f7ba4fb8f1f37c82009ad65bd77e4a165037b61a1efe1 PASS
+mixed full+dry 800 f877f0df19b963ad6d2b30414bfd3f239ef83262de2107e56cfcaa61669d5193 PASS
+mixed selected 1 67538e7eca7f1d73f3838c99566acaea88377b140e5a309d8b877476150b17fc PASS
+tabs full+dry 800 f877f0df19b963ad6d2b30414bfd3f239ef83262de2107e56cfcaa61669d5193 PASS
+tabs selected 1 67538e7eca7f1d73f3838c99566acaea88377b140e5a309d8b877476150b17fc PASS
+repeated full+dry 800 ab14afc00704c6e512cca684a4399705870394574bc27d322e18b24ba4fa8304 PASS
+repeated selected 1 bbf5bb3fe34bec82da01deea9b0b893eb7ed29737cdfc6cbb0aa0d72c2369c96 PASS
+same full+dry 800 91d0d686301d67078b87d7dc5990c7aaef584ed8a2160ca8b6e7d4a1f4cfe609 PASS
+same selected 1 37298c792a56c87c6c6b19a2f9d0bdaa422b951e1cd6bb4a506b5c5f96ef7592 PASS
+unflat full+dry 800 23477fc9c919cdb9de3961d7a8cc853df667e82596bb7862d5be213c39888555 PASS
+unflat selected 1 0792b08d9b64f0155d87ae690fed6aa94778c05474f11c057339e121644557dc PASS
+empty full+dry 800 4d58449a99e28009d9b19b4853ed265e46a4c288b1385a21452b59dd90d66fa4 PASS
+empty selected 1 981f4a05f53154d6781da1ac059baabf882ed329d4701dcd3e3f3473717da093 PASS
+port-base selected PASS
+port-base blacklisted PASS
+port-new selected PASS
+port-new blacklisted PASS
+PORT_OK
+base-cli " selected 0 PASS
+candidate-cli " selected 0 PASS
+port-base " selected 0 PASS
+port-new " selected 0 PASS
+base-cli " filtered 0 PASS
+candidate-cli " filtered 0 PASS
+port-base " filtered 0 PASS
+port-new " filtered 0 PASS
+base-cli " blacklisted 0 PASS
+candidate-cli " blacklisted 0 PASS
+port-base " blacklisted 0 PASS
+port-new " blacklisted 0 PASS
+base-cli " filtered-selection 3 PASS
+candidate-cli " filtered-selection 3 PASS
+port-base " filtered-selection 3 PASS
+port-new " filtered-selection 3 PASS
+base-cli ` selected 0 PASS
+candidate-cli ` selected 0 PASS
+port-base ` selected 0 PASS
+port-new ` selected 0 PASS
+base-cli ` filtered 0 PASS
+candidate-cli ` filtered 0 PASS
+port-base ` filtered 0 PASS
+port-new ` filtered 0 PASS
+base-cli ` blacklisted 0 PASS
+candidate-cli ` blacklisted 0 PASS
+port-base ` blacklisted 0 PASS
+port-new ` blacklisted 0 PASS
+base-cli ` filtered-selection 3 PASS
+candidate-cli ` filtered-selection 3 PASS
+port-base ` filtered-selection 3 PASS
+port-new ` filtered-selection 3 PASS
+EDGE_OK
+
+Published Mutago v2.10.48 vs candidate CLI:
+v2.10.48 " selected 0 PASS
+candidate-cli " selected 0 PASS
+v2.10.48 " filtered 0 PASS
+candidate-cli " filtered 0 PASS
+v2.10.48 " blacklisted 0 PASS
+candidate-cli " blacklisted 0 PASS
+v2.10.48 " filtered-selection 3 PASS
+candidate-cli " filtered-selection 3 PASS
+v2.10.48 ` selected 0 PASS
+candidate-cli ` selected 0 PASS
+v2.10.48 ` filtered 0 PASS
+candidate-cli ` filtered 0 PASS
+v2.10.48 ` blacklisted 0 PASS
+candidate-cli ` blacklisted 0 PASS
+v2.10.48 ` filtered-selection 3 PASS
+candidate-cli ` filtered-selection 3 PASS
+v2.10.48 selected PASS
+v2.10.48 blacklisted PASS
+candidate-cli selected PASS
+candidate-cli blacklisted PASS

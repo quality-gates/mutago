@@ -1,0 +1,195 @@
+released 2987 12767
+work 2987 12767
+LITERALS_OK
+released 2987 2987
+work 2987 2987
+SINGLETONS_OK
+spaces: 800 edits, 7646508 bytes, aa62191b6f33014ad2403b84e2a55057bade2ef2c09b5584e05b2a3b5a6d64b9, selected c86e6431c7b1fca7b5f3af3faf10e8bf
+mixed: 800 edits, 7004108 bytes, bce2b11ba9beacdc09a9bd15dfdaaed7e382e127ceace8d7ad3b70e1e6358e08, selected 2a7e55a4a152210345472533ac60c601
+tabs: 800 edits, 7004108 bytes, 0ca227367084106fb6e37fca048e3c86ed3bb2f70c575ee06731a2411d7a4d7c, selected add01e8c4a338ffbb8ebd84e9fe5d5d1
+repeated: 800 edits, 5812000 bytes, 73465991260626071aa1789069b23d684732122f243237fed2e0f0af7d0aaea7, selected eb33311d4d67f84932533122749d833a
+same: 800 edits, 5812000 bytes, d308450536998241a0447542b9b733cdf655a2d8694f3aa42078258604e35c78, selected 9fcc352a76dca6dbece3a1e9ce4fc29a
+unflat: 800 edits, 7004908 bytes, ad3c3446a890f52be1bad83673445b318f545c47564fa9728cd869da79136707, selected add01e8c4a338ffbb8ebd84e9fe5d5d1
+empty: 800 edits, 9553710 bytes, 6e7135d9dd55789ef18f80c712683c6e218f18cfbe62c07c686574b6ee274f9f, selected 44e75933f250fdb9f6da49adb92c49e3
+PASS
+retained spaces 100 155240
+PASS
+retained spaces 200 522040
+PASS
+retained spaces 400 2050280
+PASS
+retained spaces 800 7965672
+PASS
+retained tabs 800 7760680
+PASS
+retained repeated 800 6735272
+PASS
+retained mixed 800 7760728
+PASS
+retained same 800 6735368
+PASS
+retained empty 800 9947920
+PASS
+retained unflat 800 7760552
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       3	   6136250 ns/op	 2923861 B/op	    5743 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       3	   4687083 ns/op	 3351693 B/op	    8640 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       3	 163704820 ns/op	11930717 B/op	   12203 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       3	 226027722 ns/op	13247834 B/op	   18603 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       3	 349803319 ns/op	48080829 B/op	   25907 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       3	 348489778 ns/op	52790602 B/op	   39917 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       3	 556792333 ns/op	209311069 B/op	   56470 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       3	 448063056 ns/op	210170098 B/op	   86087 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       3	 610352222 ns/op	208987933 B/op	   85281 allocs/op
+PASS
+spaces: 800 edits, 7646508 bytes, aa62191b6f33014ad2403b84e2a55057bade2ef2c09b5584e05b2a3b5a6d64b9, selected c86e6431c7b1fca7b5f3af3faf10e8bf
+mixed: 800 edits, 7004108 bytes, bce2b11ba9beacdc09a9bd15dfdaaed7e382e127ceace8d7ad3b70e1e6358e08, selected 2a7e55a4a152210345472533ac60c601
+tabs: 800 edits, 7004108 bytes, 0ca227367084106fb6e37fca048e3c86ed3bb2f70c575ee06731a2411d7a4d7c, selected add01e8c4a338ffbb8ebd84e9fe5d5d1
+repeated: 800 edits, 5812000 bytes, 73465991260626071aa1789069b23d684732122f243237fed2e0f0af7d0aaea7, selected eb33311d4d67f84932533122749d833a
+same: 800 edits, 5812000 bytes, d308450536998241a0447542b9b733cdf655a2d8694f3aa42078258604e35c78, selected 9fcc352a76dca6dbece3a1e9ce4fc29a
+unflat: 800 edits, 7004908 bytes, ad3c3446a890f52be1bad83673445b318f545c47564fa9728cd869da79136707, selected add01e8c4a338ffbb8ebd84e9fe5d5d1
+empty: 800 edits, 9553710 bytes, 6e7135d9dd55789ef18f80c712683c6e218f18cfbe62c07c686574b6ee274f9f, selected 44e75933f250fdb9f6da49adb92c49e3
+PASS
+retained spaces 100 45080
+PASS
+retained spaces 200 71224
+PASS
+retained spaces 400 128984
+PASS
+retained spaces 800 219144
+PASS
+retained tabs 800 219128
+PASS
+retained repeated 800 219320
+PASS
+retained mixed 800 219096
+PASS
+retained same 800 219176
+PASS
+retained empty 800 137920
+PASS
+retained unflat 800 219144
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/100         	       3	    701944 ns/op	  206797 B/op	    3069 allocs/op
+BenchmarkWideBlockIdentities/repeated/100       	       3	    567181 ns/op	  202736 B/op	    3083 allocs/op
+BenchmarkWideBlockIdentities/spaces/200         	       3	    965028 ns/op	  404744 B/op	    6014 allocs/op
+BenchmarkWideBlockIdentities/repeated/200       	       3	   1686181 ns/op	  405018 B/op	    6032 allocs/op
+BenchmarkWideBlockIdentities/spaces/400         	       3	   3356903 ns/op	  817944 B/op	   11895 allocs/op
+BenchmarkWideBlockIdentities/repeated/400       	       3	   7419986 ns/op	  817453 B/op	   11916 allocs/op
+BenchmarkWideBlockIdentities/spaces/800         	       3	  12337292 ns/op	 1649976 B/op	   23648 allocs/op
+BenchmarkWideBlockIdentities/repeated/800       	       3	  48900722 ns/op	 1623565 B/op	   23669 allocs/op
+BenchmarkWideBlockIdentities/mixed/800          	       3	  25631611 ns/op	 1591490 B/op	   24443 allocs/op
+PASS
+spaces base-cli fixture.go.399 1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2
+spaces candidate-cli fixture.go.399 1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2
+mixed base-cli fixture.go.399 921646cead5af425cd1980113a096ac1c7a2b3890b7938581e5f0b0856acaf42
+mixed candidate-cli fixture.go.399 921646cead5af425cd1980113a096ac1c7a2b3890b7938581e5f0b0856acaf42
+tabs base-cli fixture.go.399 921646cead5af425cd1980113a096ac1c7a2b3890b7938581e5f0b0856acaf42
+tabs candidate-cli fixture.go.399 921646cead5af425cd1980113a096ac1c7a2b3890b7938581e5f0b0856acaf42
+repeated base-cli fixture.go.399 48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df
+repeated candidate-cli fixture.go.399 48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df
+same base-cli fixture.go.399 9892185e1358a33dbdaadfff3b0ece9d68d4b9b468319d0acfa0efd0c2965e00
+same candidate-cli fixture.go.399 9892185e1358a33dbdaadfff3b0ece9d68d4b9b468319d0acfa0efd0c2965e00
+unflat base-cli fixture.go.399 5e3716ab60a95db9575ba9a4f04ce973e5e758fa140ecd722aea56608401b356
+unflat candidate-cli fixture.go.399 5e3716ab60a95db9575ba9a4f04ce973e5e758fa140ecd722aea56608401b356
+empty base-cli fixture.go.399 852112210bf26c1a9a12be0c3a3559d483f357babad93d8f7e2745f6244788b8
+empty candidate-cli fixture.go.399 852112210bf26c1a9a12be0c3a3559d483f357babad93d8f7e2745f6244788b8
+Selection parity: PASS
+lf 12 c0ae2bb371e8f44ebd042cf7b06e80683f1d47b6fa77b927aa19b55e59401843 PASS
+crlf 12 d33324f948b450a6883a870e5abda1f44034a031d5e7fba9a94c6c8c68d7a63b PASS
+core newx cpu 6.850 [6.777,6.944] wall 20.342 [7.792,24.289] alloc 2 bytes 3902976 err=0
+full newx cpu 27.626 [27.366,28.221] wall 70.729 [45.752,135.541] alloc 0 bytes 15872000 err=0
+fork newx cpu 6.957 [6.864,7.063] wall 24.816 [14.143,36.670] alloc 0 bytes 3902976 err=0
+copy newx cpu 3.500 [2.842,3.710] wall 8.470 [4.262,11.778] alloc 0 bytes 67108864 err=0
+print newx cpu 1.490 [1.438,1.635] wall 1.578 [1.515,1.712] alloc 413864 bytes 0 err=0
+ids-spaces oldx cpu 177.460 [175.093,186.096] wall 1082.719 [796.523,1717.479] alloc 209235636 bytes 0 err=0
+ids-spaces newx cpu 10.248 [9.991,10.872] wall 33.725 [13.534,52.670] alloc 1580370 bytes 0 err=0
+ids-mixed oldx cpu 186.169 [178.948,188.536] wall 1018.445 [897.736,1387.445] alloc 208916309 bytes 0 err=0
+ids-mixed newx cpu 9.250 [8.982,10.180] wall 27.605 [14.573,39.606] alloc 1521674 bytes 0 err=0
+ids-repeated oldx cpu 187.556 [184.646,192.285] wall 1007.559 [612.866,1120.153] alloc 210098269 bytes 0 err=0
+ids-repeated newx cpu 22.257 [20.920,23.039] wall 108.438 [26.292,148.156] alloc 1553933 bytes 0 err=0
+ids-tabs oldx cpu 34.286 [33.154,35.545] wall 102.449 [93.584,119.925] alloc 60862681 bytes 0 err=0
+ids-tabs newx cpu 2.864 [2.591,3.410] wall 3.116 [2.604,3.468] alloc 1395874 bytes 0 err=0
+ids-same oldx cpu 36.886 [36.225,38.282] wall 81.461 [72.464,123.186] alloc 55752234 bytes 0 err=0
+ids-same newx cpu 3.210 [2.767,3.607] wall 3.383 [2.897,3.810] alloc 1368965 bytes 0 err=0
+ids-unflat oldx cpu 603.662 [598.576,610.509] wall 1940.702 [1277.824,2269.856] alloc 186514408 bytes 0 err=0
+ids-unflat newx cpu 2.212 [2.118,2.851] wall 2.401 [2.121,3.717] alloc 1396048 bytes 0 err=0
+ids-empty oldx cpu 630.820 [609.035,638.879] wall 1992.627 [1524.449,2098.707] alloc 225120440 bytes 0 err=0
+ids-empty newx cpu 1.511 [1.358,2.165] wall 1.670 [1.343,2.188] alloc 966448 bytes 0 err=0
+walk-spaces oldx cpu 5.226 [5.179,5.697] wall 11.958 [6.502,18.332] alloc 8722717 bytes 0 err=0
+walk-spaces newx cpu 2.508 [2.168,3.050] wall 3.252 [2.330,6.258] alloc 946852 bytes 0 err=0
+checksums oldx cpu 34.722 [33.739,34.795] wall 97.459 [76.159,103.770] alloc 8870526 bytes 7646508 err=0
+checksums newx cpu 9.527 [9.362,9.711] wall 22.109 [16.858,31.557] alloc 1081498 bytes 7646508 err=0
+reverse800 oldx cpu 3.370 [2.776,3.758] wall 3.625 [2.800,4.460] alloc 5441312 bytes 0 err=0
+reverse800 newx cpu 0.169 [0.103,0.171] wall 0.169 [0.096,0.270] alloc 180968 bytes 0 err=0
+reverse3200 oldx cpu 41.789 [37.856,44.770] wall 81.831 [77.258,166.858] alloc 88179744 bytes 0 err=0
+reverse3200 newx cpu 0.719 [0.382,0.833] wall 0.710 [0.379,0.836] alloc 789768 bytes 0 err=0
+dense800 oldx cpu 2.454 [2.006,2.812] wall 2.488 [2.004,2.881] alloc 4111136 bytes 0 err=0
+dense800 newx cpu 0.162 [0.154,0.244] wall 0.162 [0.152,0.248] alloc 148832 bytes 0 err=0
+dense3200 oldx cpu 35.258 [31.248,36.729] wall 68.043 [33.997,76.588] alloc 66322072 bytes 0 err=0
+dense3200 newx cpu 0.866 [0.605,1.075] wall 0.945 [0.604,1.210] alloc 591880 bytes 0 err=0
+interleaved3200 oldx cpu 37.114 [36.066,37.737] wall 99.396 [91.953,125.405] alloc 66409052 bytes 0 err=0
+interleaved3200 newx cpu 0.756 [0.743,1.311] wall 0.748 [0.731,1.351] alloc 1784536 bytes 0 err=0
+interleaved6400 oldx cpu 150.231 [140.149,159.220] wall 534.421 [436.042,599.955] alloc 277381888 bytes 0 err=0
+interleaved6400 newx cpu 2.557 [2.348,4.058] wall 2.627 [2.344,4.215] alloc 6201240 bytes 0 err=0
+near3200 oldx cpu 0.534 [0.387,0.546] wall 0.533 [0.387,0.548] alloc 562008 bytes 0 err=0
+near3200 newx cpu 0.249 [0.198,0.431] wall 0.237 [0.197,0.430] alloc 250896 bytes 0 err=0
+near12800 oldx cpu 1.851 [1.639,2.294] wall 1.937 [1.621,2.431] alloc 2760376 bytes 0 err=0
+near12800 newx cpu 0.996 [0.917,1.398] wall 1.001 [0.917,1.432] alloc 986608 bytes 0 err=0
+near100000 oldx cpu 17.488 [14.627,20.486] wall 18.204 [15.452,24.199] alloc 25356472 bytes 0 err=0
+near100000 newx cpu 9.165 [8.812,14.445] wall 9.224 [9.158,16.546] alloc 7608432 bytes 0 err=0
+rotate12800 oldx cpu 2.625 [2.567,3.354] wall 2.649 [2.583,3.364] alloc 4360472 bytes 0 err=0
+rotate12800 newx cpu 2.130 [1.770,3.319] wall 2.130 [1.768,3.309] alloc 3438776 bytes 0 err=0
+rotate99968 oldx cpu 25.093 [22.793,30.321] wall 28.018 [25.082,35.587] alloc 37401368 bytes 0 err=0
+rotate99968 newx cpu 24.684 [19.403,27.301] wall 27.563 [19.676,31.754] alloc 26699528 bytes 0 err=0
+sparsemove oldx cpu 31.104 [29.557,33.050] wall 34.973 [32.666,40.397] alloc 37401464 bytes 0 err=0
+sparsemove newx cpu 38.890 [31.742,41.336] wall 46.865 [37.018,64.342] alloc 26804536 bytes 0 err=0
+boundary oldx cpu 28.865 [27.443,35.937] wall 31.676 [29.924,42.167] alloc 37401480 bytes 0 err=0
+boundary newx cpu 35.150 [29.484,39.877] wall 39.679 [31.231,46.574] alloc 26030728 bytes 0 err=0
+skew oldx cpu 851.969 [839.844,864.134] wall 2192.008 [1801.457,2586.812] alloc 125593656 bytes 0 err=0
+skew newx cpu 24.926 [22.415,28.438] wall 29.927 [23.858,50.651] alloc 12465600 bytes 0 err=0
+skewrev oldx cpu 815.392 [814.315,827.415] wall 2629.134 [1756.635,4841.133] alloc 60968792 bytes 0 err=0
+skewrev newx cpu 24.849 [23.285,32.655] wall 34.138 [27.811,167.453] alloc 12447424 bytes 0 err=0
+io oldx cpu 269.218 [207.737,282.493] wall 839.886 [264.485,1940.501] alloc 236864 bytes 7646508 err=0
+io newx cpu 295.565 [222.563,314.090] wall 1776.264 [586.194,3142.942] alloc 236864 bytes 7646508 err=0
+emit oldx cpu 333.818 [305.167,412.425] wall 1202.525 [515.142,3620.698] alloc 16894936 bytes 7646508 err=0
+emit newx cpu 288.742 [250.405,330.680] wall 1401.576 [441.827,2215.803] alloc 9106552 bytes 7646508 err=0
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/800         	      10	 359234058 ns/op	209264175 B/op	   56265 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkWideBlockIdentities/spaces/800         	     150	  23383194 ns/op	 1581961 B/op	   23366 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/quality-gates/mutago/v2/internal/engine
+cpu: Apple M3
+BenchmarkChangedLinesNearReorder/3200         	       5	    705992 ns/op	  380944 B/op	      26 allocs/op
+BenchmarkChangedLinesNearReorder/12800        	       5	   2512158 ns/op	 1475312 B/op	      50 allocs/op
+BenchmarkChangedLinesNearReorder/100000       	       5	  19905083 ns/op	11278448 B/op	     274 allocs/op
+PASS
+ok  	github.com/quality-gates/mutago/v2/internal/engine	2.676s
+VARIED_OK
+ok  	github.com/quality-gates/mutago/v2/internal/engine	2.590s
+UNEVEN_OK
+load 164.887
+emit 475.85599999999994
+base-cli selected PASS
+base-cli blacklisted PASS
+candidate-cli selected PASS
+candidate-cli blacklisted PASS
+FINAL_OK

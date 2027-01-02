@@ -1,0 +1,21 @@
+File: oldx.t
+Type: alloc_space
+Time: 2027-01-02 14:04:55 GMT
+Showing nodes accounting for 2030.33MB, 99.45% of 2041.56MB total
+Dropped 57 nodes (cum <= 10.21MB)
+Showing top 14 nodes out of 35
+      flat  flat%   sum%        cum   cum%
+  628.92MB 30.81% 30.81%   628.92MB 30.81%  strings.(*Builder).WriteString (inline)
+  314.05MB 15.38% 46.19%  1040.08MB 50.95%  github.com/quality-gates/mutago/v2/internal/baseline.MutantIDAt
+  210.20MB 10.30% 56.48%   210.20MB 10.30%  strings.genSplit
+  205.75MB 10.08% 66.56%   205.75MB 10.08%  github.com/quality-gates/mutago/v2/internal/engine.sharedLines (inline)
+  170.67MB  8.36% 74.92%   380.87MB 18.66%  github.com/quality-gates/mutago/v2/internal/engine.splitDiffLines
+  169.47MB  8.30% 83.22%   169.47MB  8.30%  internal/bytealg.MakeNoZero
+   97.10MB  4.76% 87.98%    97.10MB  4.76%  strings.(*Builder).WriteByte (inline)
+   82.76MB  4.05% 92.03%    82.76MB  4.05%  github.com/quality-gates/mutago/v2/internal/engine.mutationEdit.materialize
+   78.22MB  3.83% 95.87%   664.84MB 32.57%  github.com/quality-gates/mutago/v2/internal/engine.editChangedLines
+   71.66MB  3.51% 99.38%    71.66MB  3.51%  fmt.Sprintf
+    0.52MB 0.025% 99.40%  1947.06MB 95.37%  github.com/quality-gates/mutago/v2/internal/engine.mutantIdentities.func1
+    0.50MB 0.024% 99.43%    86.76MB  4.25%  github.com/quality-gates/mutago/v2/internal/engine.(*blockLayout).replace
+    0.50MB 0.024% 99.45%    72.16MB  3.53%  github.com/quality-gates/mutago/v2/internal/engine.mutationEdit.key (inline)
+         0     0% 99.45%  2037.35MB 99.79%  github.com/quality-gates/mutago/v2.(*mutationWalk).Visit

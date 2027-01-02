@@ -1,0 +1,21 @@
+File: newx.t
+Type: cpu
+Time: 2027-01-02 14:04:56 GMT
+Duration: 3.71s, Total samples = 1.56s (42.04%)
+Showing nodes accounting for 1.36s, 87.18% of 1.56s total
+Showing top 14 nodes out of 164
+      flat  flat%   sum%        cum   cum%
+     0.79s 50.64% 50.64%      0.79s 50.64%  crypto/md5.block
+     0.30s 19.23% 69.87%      0.30s 19.23%  runtime.madvise
+     0.06s  3.85% 73.72%      0.06s  3.85%  runtime.kevent
+     0.05s  3.21% 76.92%      0.05s  3.21%  go/token.searchInts (inline)
+     0.03s  1.92% 78.85%      0.03s  1.92%  internal/runtime/atomic.(*UnsafePointer).Load
+     0.03s  1.92% 80.77%      0.03s  1.92%  runtime.tryDeferToSpanScan
+     0.02s  1.28% 82.05%      0.03s  1.92%  runtime.nextFreeFast
+     0.02s  1.28% 83.33%      0.02s  1.28%  runtime.readUintptr
+     0.01s  0.64% 83.97%      0.01s  0.64%  crypto/md5.(*digest).checkSum
+     0.01s  0.64% 84.62%      0.01s  0.64%  encoding/hex.Encode
+     0.01s  0.64% 85.26%      0.01s  0.64%  github.com/quality-gates/mutago/v2/astutil.(*coveredRanges).covers
+     0.01s  0.64% 85.90%      0.01s  0.64%  github.com/quality-gates/mutago/v2/mutator/statement.MutatorRemoveStatement.func1
+     0.01s  0.64% 86.54%      0.11s  7.05%  go/printer.(*printer).stmt
+     0.01s  0.64% 87.18%      0.02s  1.28%  go/printer.(*printer).writeString

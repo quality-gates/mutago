@@ -1,0 +1,21 @@
+File: oldx.t
+Type: cpu
+Time: 2027-01-02 14:04:51 GMT
+Duration: 3.75s, Total samples = 1750ms (46.62%)
+Showing nodes accounting for 1440ms, 82.29% of 1750ms total
+Showing top 14 nodes out of 152
+      flat  flat%   sum%        cum   cum%
+     510ms 29.14% 29.14%      510ms 29.14%  runtime.madvise
+     250ms 14.29% 43.43%      250ms 14.29%  runtime.memmove
+     160ms  9.14% 52.57%      160ms  9.14%  runtime.kevent
+     110ms  6.29% 58.86%      110ms  6.29%  crypto/md5.block
+      90ms  5.14% 64.00%       90ms  5.14%  runtime.memclrNoHeapPointers
+      70ms  4.00% 68.00%       70ms  4.00%  internal/bytealg.IndexByteString
+      40ms  2.29% 70.29%       40ms  2.29%  aeshashbody
+      40ms  2.29% 72.57%       70ms  4.00%  runtime.mapaccess2_faststr
+      30ms  1.71% 74.29%       30ms  1.71%  runtime.findObject
+      30ms  1.71% 76.00%       30ms  1.71%  runtime.scanblock
+      30ms  1.71% 77.71%       60ms  3.43%  runtime.wbBufFlush1
+      30ms  1.71% 79.43%      370ms 21.14%  strings.(*Builder).WriteString (inline)
+      30ms  1.71% 81.14%      110ms  6.29%  strings.genSplit
+      20ms  1.14% 82.29%      270ms 15.43%  github.com/quality-gates/mutago/v2/internal/baseline.MutantIDAt-range1

@@ -1,0 +1,36 @@
+package engine
+
+import (
+	"context"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"go/types"
+	"testing"
+
+	"github.com/quality-gates/mutago/v2/mutator/statement"
+)
+
+func TestLiteralParity(t *testing.T) {
+	for n, text := range []string{
+		// CASES
+	} {
+		src := []byte(text)
+		fs := token.NewFileSet()
+		file, err := parser.ParseFile(fs, "f.go", src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		info := &types.Info{Defs: make(map[*ast.Ident]types.Object), Uses: make(map[*ast.Ident]types.Object)}
+		pkg, err := new(types.Config).Check("p", fs, []*ast.File{file}, info)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := mutatorItem{Name: "statement/remove", Mutator: statement.MutatorRemoveStatement}
+		ids := mutantIdentities(pkg, info, fs, file, src, "f.go", m.Name, m.Mutator)
+		visitEdits(context.Background(), pkg, info, file, fs, src, m, func(c capturedMutation) {
+			fmt.Printf("%d %d %s %s %q\n", n, fs.Position(c.Position).Line, ids[c.edit.key()], stableMutationEditKey("f.go", src, c.edit), c.edit.replacement)
+		})
+	}
+}

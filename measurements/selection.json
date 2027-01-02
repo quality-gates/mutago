@@ -1,0 +1,182 @@
+[
+ {
+  "style": "spaces",
+  "build": "base-cli",
+  "pair": 1,
+  "cpu_ms": 368.46999999999997,
+  "wall_ms": 594.316042,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "spaces",
+  "build": "candidate-cli",
+  "pair": 1,
+  "cpu_ms": 198.257,
+  "wall_ms": 216.73133300000003,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "spaces",
+  "build": "candidate-cli",
+  "pair": 2,
+  "cpu_ms": 181.10500000000008,
+  "wall_ms": 191.16966700000003,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "spaces",
+  "build": "base-cli",
+  "pair": 2,
+  "cpu_ms": 378.2530000000002,
+  "wall_ms": 597.2690840000001,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "spaces",
+  "build": "base-cli",
+  "pair": 3,
+  "cpu_ms": 388.93100000000004,
+  "wall_ms": 550.9314999999999,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "spaces",
+  "build": "candidate-cli",
+  "pair": 3,
+  "cpu_ms": 162.3690000000002,
+  "wall_ms": 179.40783299999995,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "spaces",
+  "build": "candidate-cli",
+  "pair": 4,
+  "cpu_ms": 156.58999999999978,
+  "wall_ms": 178.61325000000016,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "spaces",
+  "build": "base-cli",
+  "pair": 4,
+  "cpu_ms": 363.9669999999999,
+  "wall_ms": 724.5760839999997,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "spaces",
+  "build": "base-cli",
+  "pair": 5,
+  "cpu_ms": 367.42299999999994,
+  "wall_ms": 737.061583,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "spaces",
+  "build": "candidate-cli",
+  "pair": 5,
+  "cpu_ms": 195.27200000000022,
+  "wall_ms": 203.43533299999984,
+  "sha256": "1caa28da5758a65253a17655558f4e377211555a5988f1c7819248f2d08718b2",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "base-cli",
+  "pair": 1,
+  "cpu_ms": 388.4569999999998,
+  "wall_ms": 543.1605,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "candidate-cli",
+  "pair": 1,
+  "cpu_ms": 182.03299999999967,
+  "wall_ms": 201.04704100000072,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "candidate-cli",
+  "pair": 2,
+  "cpu_ms": 183.51000000000096,
+  "wall_ms": 203.07775000000026,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "base-cli",
+  "pair": 2,
+  "cpu_ms": 374.4830000000001,
+  "wall_ms": 705.6150839999997,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "base-cli",
+  "pair": 3,
+  "cpu_ms": 395.311,
+  "wall_ms": 609.4932920000007,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "candidate-cli",
+  "pair": 3,
+  "cpu_ms": 190.75999999999982,
+  "wall_ms": 191.0397079999999,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "candidate-cli",
+  "pair": 4,
+  "cpu_ms": 177.76300000000035,
+  "wall_ms": 184.65466600000013,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "base-cli",
+  "pair": 4,
+  "cpu_ms": 357.06999999999954,
+  "wall_ms": 491.3353750000002,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "base-cli",
+  "pair": 5,
+  "cpu_ms": 380.4229999999991,
+  "wall_ms": 699.7319160000011,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ },
+ {
+  "style": "repeated",
+  "build": "candidate-cli",
+  "pair": 5,
+  "cpu_ms": 214.8340000000004,
+  "wall_ms": 216.29266699999937,
+  "sha256": "48adbbea175378dc28c3b540ae33045e30f4dd77b70f48134b2dd9882fd1b9df",
+  "errors": 0
+ }
+]

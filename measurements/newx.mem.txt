@@ -1,0 +1,21 @@
+File: newx.t
+Type: alloc_space
+Time: 2027-01-02 14:05:00 GMT
+Showing nodes accounting for 211.30MB, 84.10% of 251.24MB total
+Dropped 24 nodes (cum <= 1.26MB)
+Showing top 14 nodes out of 77
+      flat  flat%   sum%        cum   cum%
+   31.13MB 12.39% 12.39%    56.65MB 22.55%  github.com/quality-gates/mutago/v2/mutator/statement.MutatorRemoveStatement
+   27.72MB 11.03% 23.42%   103.44MB 41.17%  github.com/quality-gates/mutago/v2/internal/engine.mutantIdentities.func1
+   22.33MB  8.89% 32.31%    34.57MB 13.76%  github.com/quality-gates/mutago/v2/internal/engine.analyzeBlock
+   21.24MB  8.46% 40.76%    21.24MB  8.46%  text/tabwriter.(*Writer).addLine
+   19.50MB  7.76% 48.53%       22MB  8.76%  text/tabwriter.NewWriter (inline)
+   18.15MB  7.22% 55.75%    74.22MB 29.54%  github.com/quality-gates/mutago/v2/internal/engine.(*identityWalk).identity
+   15.50MB  6.17% 61.92%    15.50MB  6.17%  crypto/md5.(*digest).Clone
+      11MB  4.38% 66.30%    19.02MB  7.57%  github.com/quality-gates/mutago/v2/astutil.CreateNoopOfStatements
+      10MB  3.98% 70.28%    69.80MB 27.78%  go/printer.(*Config).fprint
+    8.05MB  3.20% 73.48%     8.05MB  3.20%  text/tabwriter.(*Writer).append (inline)
+    7.18MB  2.86% 76.34%     7.18MB  2.86%  github.com/quality-gates/mutago/v2/internal/engine.linePositions (inline)
+       7MB  2.79% 79.13%     8.50MB  3.39%  bytes.(*Buffer).grow
+    6.50MB  2.59% 81.72%     6.50MB  2.59%  github.com/quality-gates/mutago/v2/astutil.collectUnsafePkgs
+       6MB  2.39% 84.10%       51MB 20.30%  github.com/quality-gates/mutago/v2/internal/engine.(*blockLayout).replace
