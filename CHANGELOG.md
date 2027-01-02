@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ## [Unreleased]
 
+## [v2.10.48] (2027-01-02)
+
 ### Fixed
 - Hash-lock documentation dependencies and stop persisting deployment credentials; run module, vulnerability, and release builds on the same patched Go 1.26.12 toolchain.
 
@@ -836,7 +838,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). This pr
 
 ---
 
-[Unreleased]: https://github.com/quality-gates/mutago/compare/v2.10.47...HEAD
+[Unreleased]: https://github.com/quality-gates/mutago/compare/v2.10.48...HEAD
+[v2.10.48]: https://github.com/quality-gates/mutago/compare/v2.10.47...v2.10.48
 [v2.10.47]: https://github.com/quality-gates/mutago/compare/v2.10.46...v2.10.47
 [v2.10.46]: https://github.com/quality-gates/mutago/compare/v2.10.45...v2.10.46
 [v2.10.45]: https://github.com/quality-gates/mutago/compare/v2.10.44...v2.10.45
