@@ -3,10 +3,12 @@ package engine
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"go/ast"
 	"go/token"
 	"go/types"
+	"hash"
+	"math/bits"
+	"slices"
 	"strings"
 
 	"github.com/quality-gates/mutago/v2/internal/baseline"
@@ -21,9 +23,9 @@ import (
 // index in source order. The index counts every edit of m in the whole file,
 // before annotations, --match, scope rules, and cross-mutator dedup drop any,
 // so a filtered or single-mutator run gives an edit the same ID as a full run.
-func mutantIdentities(pkg *types.Package, info *types.Info, fset *token.FileSet, file ast.Node, original []byte, relFile, mutatorName string, m mutator.Mutator) map[string]string {
-	ids := make(map[string]string)
-	occurrences := make(map[string]int)
+func mutantIdentities(pkg *types.Package, info *types.Info, fset *token.FileSet, file ast.Node, original []byte, relFile, mutatorName string, m mutator.Mutator) map[editKey]string {
+	ids := make(map[editKey]string)
+	walk := identityWalk{original: original, file: relFile, name: mutatorName, seen: make(map[string]*occurrence)}
 	item := mutatorItem{Name: mutatorName, Mutator: m}
 	visitEdits(context.Background(), pkg, info, file, fset, original, item, func(change capturedMutation) {
 		if change.err != nil {
@@ -31,12 +33,73 @@ func mutantIdentities(pkg *types.Package, info *types.Info, fset *token.FileSet,
 		}
 		key := change.edit.key()
 		if _, dup := ids[key]; !dup {
-			text := formatChangedLines(editChangedLines(original, change.edit))
-			ids[key] = baseline.MutantIDAt(relFile, mutatorName, text, occurrences[text])
-			occurrences[text]++
+			ids[key] = walk.identity(change.edit)
 		}
 	})
 	return ids
+}
+
+type identityWalk struct {
+	original   []byte
+	file, name string
+	seen       map[string]*occurrence
+	body       []byte
+	block      blockDiff
+}
+
+type occurrence struct {
+	edit  mutationEdit
+	count int
+	next  *occurrence
+}
+
+func (w *identityWalk) identity(edit mutationEdit) string {
+	h := w.digest(edit)
+	id := baseline.FinishMutantID(h, 0)
+	first := w.seen[id]
+	// The hash narrows the search, but only exact changes share a count.
+	// Keep one edit per group instead of the full diff for every statement.
+	if first != nil {
+		removed, added := editChangedLines(w.original, edit)
+		for group := first; group != nil; group = group.next {
+			r, a := editChangedLines(w.original, group.edit)
+			if slices.Equal(removed, r) && slices.Equal(added, a) {
+				group.count++
+				return baseline.FinishMutantID(h, group.count)
+			}
+		}
+	}
+	w.seen[id] = &occurrence{edit: edit, next: first}
+	return id
+}
+
+func (w *identityWalk) digest(edit mutationEdit) hash.Hash {
+	if edit.slot != 0 && !edit.layout.unchanged {
+		if w.block.layout != edit.layout {
+			w.block = analyzeBlock(w.original, edit.layout)
+		}
+		if h := w.block.digest(w.file, w.name, edit); h != nil {
+			return h
+		}
+	}
+	removed, added := editChangedLines(w.original, edit)
+	w.body = appendLines(w.body[:0], removed, "-- ")
+	w.body = appendLines(append(w.body, 0), added, "++ ")
+	h := baseline.StartMutantID(w.file, w.name)
+	h.Write(w.body)
+	return h
+}
+
+// MutantIDAt skips lines that look like unified diff headers, even when
+// the marker and the start of a source line form the header together.
+func appendLines(dst []byte, lines []string, header string) []byte {
+	for _, line := range lines {
+		if !strings.HasPrefix(line, header) {
+			dst = append(dst, line...)
+			dst = append(dst, '\n')
+		}
+	}
+	return dst
 }
 
 // editChangedLines returns the removed and added lines of edit in original,
@@ -50,54 +113,43 @@ func mutantIdentities(pkg *types.Package, info *types.Info, fset *token.FileSet,
 // prefix of the other's, prefix trimming in the whole-file diff can cross
 // the region boundary, so those edits fall back to the whole-file diff.
 func editChangedLines(original []byte, edit mutationEdit) (removed, added []string) {
+	if edit.slot != 0 && edit.layout.unchanged {
+		// The printer preserved the entire block outside this one line.
+		start := edit.start + edit.span.start
+		end := edit.start + edit.span.end
+		indent := original[bytes.LastIndexByte(original[:start], '\n')+1 : start]
+		before := string(original[start-len(indent) : end])
+		after := string(indent) + string(edit.replacement)
+		if before == after {
+			return nil, nil
+		}
+		return []string{before}, []string{after}
+	}
 	lineStart := bytes.LastIndexByte(original[:edit.start], '\n') + 1
 	lineEnd := len(original)
 	if rel := bytes.IndexByte(original[edit.end:], '\n'); rel >= 0 {
 		lineEnd = edit.end + rel + 1
 	}
 	before := original[lineStart:lineEnd]
-	after := make([]byte, 0, lineEnd-lineStart-(edit.end-edit.start)+len(edit.replacement))
-	after = append(after, original[lineStart:edit.start]...)
-	after = append(after, edit.replacement...)
-	after = append(after, original[edit.end:lineEnd]...)
+	after := edit.splice(original[lineStart:edit.start], original[edit.end:lineEnd])
 	beforeLines, afterLines := trimLinePrefix(splitDiffLines(before), splitDiffLines(after))
 	if len(beforeLines) == 0 || len(afterLines) == 0 {
-		mutated := make([]byte, 0, len(original)-(edit.end-edit.start)+len(edit.replacement))
-		mutated = append(mutated, original[:edit.start]...)
-		mutated = append(mutated, edit.replacement...)
-		mutated = append(mutated, original[edit.end:]...)
+		mutated := edit.splice(original[:edit.start], original[edit.end:])
 		return changedLines(original, mutated)
 	}
 	return diffAfterPrefix(beforeLines, afterLines)
 }
 
-// key identifies one edit within one file.
-func (e mutationEdit) key() string {
-	return fmt.Sprintf("%d:%d:%s", e.start, e.end, e.replacement)
+// Both walks use the same printed block at a given range. Only the
+// changed span and its new text vary between edits of that block.
+type editKey struct {
+	start, end int
+	span       byteRange
+	text       string
 }
 
-func formatChangedLines(removed, added []string) string {
-	var b strings.Builder
-	b.Grow(diffLineBytes(removed) + diffLineBytes(added))
-	writeDiffLines(&b, "-", removed)
-	writeDiffLines(&b, "+", added)
-	return b.String()
-}
-
-func diffLineBytes(lines []string) int {
-	n := 2 * len(lines) // prefix and newline
-	for _, line := range lines {
-		n += len(line)
-	}
-	return n
-}
-
-func writeDiffLines(b *strings.Builder, prefix string, lines []string) {
-	for _, line := range lines {
-		b.WriteString(prefix)
-		b.WriteString(line)
-		b.WriteByte('\n')
-	}
+func (e mutationEdit) key() editKey {
+	return editKey{e.start, e.end, e.span, string(e.replacement)}
 }
 
 // changedLines returns removed and added line text.
@@ -136,21 +188,47 @@ func splitDiffLines(data []byte) []string {
 	return parts
 }
 
-// Lines absent from the other side cannot contribute to any suffix LCS.
-// suffix[i] indexes the projection of lines[i:], including the empty suffix.
-func projectLines(lines []string, shared map[string]bool) (projected []string, suffix []int) {
-	suffix = make([]int, len(lines)+1)
+// suffix[i] indexes the projection of lines[i:], omitting unshared lines.
+func projectLines(lines []string, shared map[string]bool, otherLen int) (projected []string, suffix []int) {
+	suffix = projectionOffsets(lines, shared, otherLen)
+	n := suffix[len(lines)]
+	if n == len(lines) {
+		return lines, suffix
+	}
+	projected = make([]string, 0, n)
 	for i, line := range lines {
-		if shared[line] {
+		if suffix[i+1] != suffix[i] {
 			projected = append(projected, line)
 		}
-		suffix[i+1] = len(projected)
 	}
 	return projected, suffix
 }
 
+// A run can match at most otherLen lines. Keep its last copies so every
+// suffix still has all the matches available to it in the original run.
+func projectionOffsets(lines []string, shared map[string]bool, otherLen int) []int {
+	offsets := make([]int, len(lines)+1)
+	end := 0
+	for i, line := range lines {
+		if len(lines) > otherLen && i == end {
+			end++
+			for end < len(lines) && lines[end] == line {
+				end++
+			}
+		}
+		offsets[i+1] = offsets[i]
+		if end-i <= otherLen && shared[line] {
+			offsets[i+1]++
+		}
+	}
+	return offsets
+}
+
 // sharedLines marks lines present on both sides, or returns nil if disjoint.
 func sharedLines(before, after []string) map[string]bool {
+	if len(before) > len(after) {
+		before, after = after, before
+	}
 	seen := make(map[string]bool, len(before))
 	for _, line := range before {
 		seen[line] = false
@@ -173,21 +251,23 @@ func walkLineDiff(before, after []string) (removed, added []string) {
 	if shared == nil {
 		return before, after
 	}
-	left, row := projectLines(before, shared)
-	right, col := projectLines(after, shared)
-	remaining, canKeep := lineMatches(left, right)
+	left, row := projectLines(before, shared, len(after))
+	right, col := projectLines(after, shared, len(before))
+	length, canDelete := lineMatches(left, right, len(shared))
+	removed = slices.Grow(removed, len(before)-length)
+	added = slices.Grow(added, len(after)-length)
 
 	// Walk the raw lines. Even an unmatched column can tie with a
 	// deletion, and deleting first determines which duplicate survives.
-	i, j := 0, 0
+	i, j, matched := 0, 0, 0
 	for i < len(before) && j < len(after) {
 		if before[i] == after[j] {
-			remaining--
+			matched++
 			i++
 			j++
 			continue
 		}
-		if canKeep(row[i+1], col[j], remaining) {
+		if row[i] == row[i+1] || canDelete(row[i], col[j], matched) {
 			removed = append(removed, before[i])
 			i++
 			continue
@@ -200,31 +280,58 @@ func walkLineDiff(before, after []string) (removed, added []string) {
 	return removed, added
 }
 
-// lineMatches returns the longest common subsequence length and a test for
-// whether the suffixes at i and j can still match keep lines. Each pass
-// permits one more skip in the shorter projection. Stop at the first fit.
-func lineMatches(left, right []string) (int, func(i, j, keep int) bool) {
+// A deletion wins ties exactly when dropping left[i] preserves the
+// suffix LCS length. The walk has already consumed matched equal pairs.
+type deletionTest func(i, j, matched int) bool
+
+func lineMatches(left, right []string, distinct int) (int, deletionTest) {
+	// Try the cost of a binary search per line before indexing pairs.
+	passes := bits.Len(uint(min(len(left), len(right))))
+	if length, test := nearMatches(left, right, passes); test != nil {
+		return length, test
+	}
+	return reorderedMatches(left, right, distinct)
+}
+
+func nearMatches(left, right []string, passes int) (int, deletionTest) {
 	a, b := left, right
 	if len(a) > len(b) {
 		a, b = b, a
 	}
-	var starts [][]int
-	var previous []int
-	for {
-		row := latestStarts(a, b, previous)
-		starts = append(starts, row)
-		if row[0] >= 0 {
-			break
-		}
-		previous = row
+	// Dropping t trailing lines from both inputs loses at most t ordered
+	// matches. A prefix that already needs too many skips rules out the
+	// full search. Probe at least two lines per pass on the shorter side.
+	trim := min(len(b)-len(b)/passes, len(a)-2*passes)
+	if trim > 0 && matchStarts(a[:len(a)-trim], b[:len(b)-trim], passes) == nil {
+		return 0, nil
 	}
-	return len(a) - (len(starts) - 1), func(i, j, keep int) bool {
+	starts := matchStarts(a, b, passes)
+	if starts == nil {
+		return 0, nil
+	}
+	length := len(a) - (len(starts) - 1)
+	return length, func(i, j, matched int) bool {
+		i++
 		if len(left) > len(right) {
 			i, j = j, i
 		}
-		skips := len(a) - i - keep
+		skips := len(a) - i - (length - matched)
 		return skips >= 0 && starts[skips][i] >= j
 	}
+}
+
+// Each pass allows one more omission from a. Keep the rows for traceback.
+func matchStarts(a, b []string, passes int) [][]int {
+	starts := make([][]int, 0, passes)
+	var row []int
+	for range passes {
+		row = latestStarts(a, b, row)
+		starts = append(starts, row)
+		if row[0] >= 0 {
+			return starts
+		}
+	}
+	return nil
 }
 
 // row[i] is the latest start in b that can match a[i:] with the allowed
